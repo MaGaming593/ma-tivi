@@ -47,6 +47,48 @@ export const Storage = {
         }
         localStorage.setItem('mativi_migrated_vnexpress_v1', '1');
       }
+      if (!localStorage.getItem('mativi_migrated_official_v1')) {
+        parsed.rssSources = Array.isArray(parsed.rssSources) ? parsed.rssSources : [];
+        if (!parsed.rssSources.some((s) => s.url === 'https://www.vietnamplus.vn/rss/home.rss')) {
+          parsed.rssSources.push({
+            id: 'rss-vietnamplus-home',
+            name: 'VietnamPlus',
+            url: 'https://www.vietnamplus.vn/rss/home.rss',
+            termsUrl: 'https://www.vietnamplus.vn/'
+          });
+        }
+
+        const officialUpdates = {
+          'sample-tv-1': {
+            channel: 'VTV1',
+            title: 'Chương trình VTV1 (Giờ chiếu mẫu — quản trị cập nhật)',
+            officialSourceName: 'VTVgo — Trang chính thức (Độc lập với Ma TiVi)',
+            officialUrl: 'https://vtvgo.vn/channel/vtv1'
+          },
+          'sample-tv-2': {
+            channel: 'HTV Tổng Hợp',
+            title: 'Chương trình HTV Tổng Hợp (Giờ chiếu mẫu — quản trị cập nhật)',
+            officialSourceName: 'HTV — Trang chính thức (Độc lập với Ma TiVi)',
+            officialUrl: 'https://htv.vn/'
+          },
+          'sample-tv-3': {
+            channel: 'Vietnam Today',
+            title: 'Chương trình Vietnam Today (Giờ chiếu mẫu — quản trị cập nhật)',
+            officialSourceName: 'VTVgo — Trang chính thức (Độc lập với Ma TiVi)',
+            officialUrl: 'https://vtvgo.vn/'
+          }
+        };
+
+        if (Array.isArray(parsed.schedules)) {
+          for (const item of parsed.schedules) {
+            if (officialUpdates[item.id] && !item.officialUrl) {
+              Object.assign(item, officialUpdates[item.id]);
+            }
+          }
+        }
+        this.saveData(parsed);
+        localStorage.setItem('mativi_migrated_official_v1', '1');
+      }
       return parsed;
     } catch {
       const initial = createInitialSampleData();

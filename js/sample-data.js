@@ -20,11 +20,11 @@ export function createInitialSampleData() {
       {
         id: 'sample-tv-1',
         type: 'tv',
-        channel: 'Kênh Thời sự [MẪU]',
-        title: 'Bản tin Thời sự buổi tối (Dữ liệu mẫu)',
+        channel: 'VTV1',
+        title: 'Chương trình VTV1 (Giờ chiếu mẫu — quản trị cập nhật)',
         startTimeIso: hoursFromNowIso(2),
-        officialSourceName: 'Trang web / Ứng dụng chính thức của đài (Mẫu)',
-        officialUrl: '',
+        officialSourceName: 'VTVgo — Trang chính thức (Độc lập với Ma TiVi)',
+        officialUrl: 'https://vtvgo.vn/channel/vtv1',
         isSample: true,
         reports: {
           works: 12,
@@ -35,11 +35,11 @@ export function createInitialSampleData() {
       {
         id: 'sample-tv-2',
         type: 'tv',
-        channel: 'Kênh Văn hóa & Giải trí [MẪU]',
-        title: 'Chương trình Ca nhạc Quê hương (Dữ liệu mẫu)',
+        channel: 'HTV Tổng Hợp',
+        title: 'Chương trình HTV Tổng Hợp (Giờ chiếu mẫu — quản trị cập nhật)',
         startTimeIso: hoursFromNowIso(5),
-        officialSourceName: 'Ứng dụng chính thức của đài (Mẫu)',
-        officialUrl: '',
+        officialSourceName: 'HTV — Trang chính thức (Độc lập với Ma TiVi)',
+        officialUrl: 'https://htv.vn/',
         isSample: true,
         reports: {
           works: 4,
@@ -50,11 +50,11 @@ export function createInitialSampleData() {
       {
         id: 'sample-tv-3',
         type: 'tv',
-        channel: 'Kênh Tin tức Địa phương [MẪU]',
-        title: 'Điểm tin Sáng Việt Nam (Dữ liệu mẫu)',
+        channel: 'Vietnam Today',
+        title: 'Chương trình Vietnam Today (Giờ chiếu mẫu — quản trị cập nhật)',
         startTimeIso: hoursFromNowIso(11),
-        officialSourceName: 'Kênh phát sóng chính thức (Mẫu)',
-        officialUrl: '',
+        officialSourceName: 'VTVgo — Trang chính thức (Độc lập với Ma TiVi)',
+        officialUrl: 'https://vtvgo.vn/',
         isSample: true,
         reports: {
           works: 7,
@@ -107,6 +107,12 @@ export function createInitialSampleData() {
         name: 'VnExpress',
         url: 'https://vnexpress.net/rss/tin-moi-nhat.rss',
         termsUrl: 'https://vnexpress.net/rss'
+      },
+      {
+        id: 'rss-vietnamplus-home',
+        name: 'VietnamPlus',
+        url: 'https://www.vietnamplus.vn/rss/home.rss',
+        termsUrl: 'https://www.vietnamplus.vn/'
       }
     ],
 
