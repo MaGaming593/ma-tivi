@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="vi" data-font-size="normal">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#991B1B">
+  <meta name="description" content="Ma TiVi — Ứng dụng độc lập giúp người Việt tại Mỹ theo dõi lịch truyền hình, bóng đá, tin tức RSS và sự kiện cộng đồng Việt Nam.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Ma TiVi">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <title>Ma TiVi — Truyền hình, Bóng đá &amp; Tin tức Việt Nam tại Mỹ</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Skip to main content for accessibility -->
+  <a href="#main-content" class="skip-link" data-i18n="skipToContent">Chuyển đến nội dung chính</a>
+
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <img src="assets/icon.svg" alt="Biểu tượng Ma TiVi" class="brand-logo" width="48" height="48">
+        <div>
+          <h1 class="brand-title">Ma TiVi</h1>
+          <p class="brand-subtitle" data-i18n="brandSubtitle">Lịch TV, Bóng đá &amp; Tin Việt tại Mỹ</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button id="btn-font-size" type="button" class="btn btn-outline btn-compact" aria-label="Đổi cỡ chữ">
+          <span aria-hidden="true">A+</span>
+          <span id="font-size-label" data-i18n="fontSizeNormal">Chữ: Vừa</span>
+        </button>
+        <button id="btn-lang" type="button" class="btn btn-outline btn-compact" aria-label="Đổi ngôn ngữ">
+          <span id="lang-label">EN</span>
+        </button>
+        <button id="btn-install" type="button" class="btn btn-gold btn-compact">
+          <span aria-hidden="true">📲</span>
+          <span data-i18n="installApp">Cài lên máy</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Independence & Legal Disclaimer Banner -->
+  <div class="disclaimer-bar" role="region" aria-label="Thông báo độc lập">
+    <div class="container disclaimer-inner">
+      <p data-i18n="independenceNotice">
+        <strong>Ứng dụng độc lập:</strong> Ma TiVi <strong>không liên kết</strong> với VTV, VTVgo, HTV, FPT Play hay bất kỳ đài truyền hình nào. Không phát lại luồng, không dùng link lậu, không VPN/proxy — chỉ mở nguồn chính thức.
+      </p>
+    </div>
+  </div>
+
+  <!-- Live Dual Clock & Timezone Bar -->
+  <section class="clock-bar" aria-label="Đồng hồ hai múi giờ">
+    <div class="container clock-inner">
+      <div class="clock-item clock-local">
+        <span class="clock-label" data-i18n="yourDeviceTime">Giờ trên máy bạn</span>
+        <strong id="clock-local-time" class="clock-value">--:--</strong>
+        <span id="clock-local-zone" class="clock-zone">Đang nhận múi giờ...</span>
+      </div>
+
+      <div class="clock-divider" aria-hidden="true">⇄</div>
+
+      <div class="clock-item clock-vn">
+        <span class="clock-label" data-i18n="vietnamTime">Giờ Việt Nam (GMT+7)</span>
+        <strong id="clock-vn-time" class="clock-value">--:--</strong>
+        <span id="clock-vn-date" class="clock-zone">--/--/----</span>
+      </div>
+
+      <div class="tz-switcher">
+        <label for="tz-select" class="tz-label" data-i18n="tzDisplayLabel">Xem theo múi giờ:</label>
+        <select id="tz-select" class="select-input">
+          <option value="local" data-i18n="tzOptionLocal">Múi giờ trên máy (Mặc định)</option>
+          <option value="America/Los_Angeles">Mỹ — Cali / Pacific (PT)</option>
+          <option value="America/Chicago">Mỹ — Texas / Central (CT)</option>
+          <option value="America/New_York">Mỹ — New York / Eastern (ET)</option>
+          <option value="America/Denver">Mỹ — Denver / Mountain (MT)</option>
+          <option value="Asia/Ho_Chi_Minh">Việt Nam (ICT / GMT+7)</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Active Reminder Alert Banner (shown when a reminder fires) -->
+  <div id="reminder-banner" class="reminder-banner hidden" role="alert" aria-live="assertive">
+    <div class="container reminder-banner-inner">
+      <div id="reminder-banner-text"></div>
+      <button id="btn-dismiss-reminder" type="button" class="btn btn-outline btn-compact" data-i18n="close">Đóng</button>
+    </div>
+  </div>
+
+  <!-- Main Navigation -->
+  <nav class="main-nav" aria-label="Điều hướng chính">
+    <div class="container nav-list" role="tablist">
+      <button class="nav-tab active" role="tab" aria-selected="true" data-tab="tv">
+        <span class="nav-icon" aria-hidden="true">📺</span>
+        <span class="nav-text" data-i18n="navTv">Lịch TV</span>
+      </button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="football">
+        <span class="nav-icon" aria-hidden="true">⚽</span>
+        <span class="nav-text" data-i18n="navFootball">Bóng đá</span>
+      </button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="news">
+        <span class="nav-icon" aria-hidden="true">📰</span>
+        <span class="nav-text" data-i18n="navNews">Tin tức</span>
+      </button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="community">
+        <span class="nav-icon" aria-hidden="true">🤝</span>
+        <span class="nav-text" data-i18n="navCommunity">Cộng đồng</span>
+      </button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="admin">
+        <span class="nav-icon" aria-hidden="true">⚙️</span>
+        <span class="nav-text" data-i18n="navAdmin">Quản trị</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main id="main-content" class="container main-content">
+    <!-- TAB 1: TV SCHEDULE -->
+    <section id="panel-tv" class="tab-panel active" role="tabpanel">
+      <div class="section-header">
+        <div>
+          <h2 data-i18n="tvHeading">Lịch Truyền Hình Việt Nam</h2>
+          <p class="section-desc" data-i18n="tvDesc">Hiển thị giờ trên máy của bạn trước, kèm giờ Việt Nam. Bấm "Mở nguồn chính thức" để xem trực tiếp trên trang hoặc ứng dụng chính thức.</p>
+        </div>
+        <div class="reminder-summary-box" id="tv-reminders-count"></div>
+      </div>
+
+      <div class="sample-notice-box" data-i18n="sampleBanner">
+        <strong>Lưu ý dữ liệu mẫu:</strong> Các mục gắn nhãn <span class="badge badge-sample">DỮ LIỆU MẪU</span> chỉ dùng để chạy thử giao diện. Ma TiVi không tự bịa lịch phát sóng hay đường dẫn. Quản trị viên cập nhật lịch và link chính thức trong mục <strong>Quản trị</strong>.
+      </div>
+
+      <div id="tv-list" class="card-grid"></div>
+    </section>
+
+    <!-- TAB 2: FOOTBALL SCHEDULE -->
+    <section id="panel-football" class="tab-panel" role="tabpanel" hidden>
+      <div class="section-header">
+        <div>
+          <h2 data-i18n="footballHeading">Lịch Bóng Đá Việt Nam</h2>
+          <p class="section-desc" data-i18n="footballDesc">Theo dõi giờ thi đấu của bóng đá Việt Nam theo giờ tại Mỹ kèm giờ Việt Nam, đặt nhắc trước 15 hoặc 30 phút.</p>
+        </div>
+      </div>
+
+      <div class="sample-notice-box" data-i18n="sampleBanner">
+        <strong>Lưu ý dữ liệu mẫu:</strong> Các mục gắn nhãn <span class="badge badge-sample">DỮ LIỆU MẪU</span> chỉ dùng để chạy thử giao diện. Ma TiVi không tự bịa lịch phát sóng hay đường dẫn. Quản trị viên cập nhật lịch và link chính thức trong mục <strong>Quản trị</strong>.
+      </div>
+
+      <div id="football-list" class="card-grid"></div>
+    </section>
+
+    <!-- TAB 3: NEWS (RSS) -->
+    <section id="panel-news" class="tab-panel" role="tabpanel" hidden>
+      <div class="section-header">
+        <div>
+          <h2 data-i18n="newsHeading">Tin Tức Việt Nam (Qua RSS)</h2>
+          <p class="section-desc" data-i18n="newsDesc">Chỉ hiển thị tiêu đề và đường dẫn gốc từ RSS công khai của từng báo, tôn trọng bản quyền và điều khoản sử dụng của báo.</p>
+        </div>
+        <button id="btn-refresh-rss" type="button" class="btn btn-secondary">
+          <span aria-hidden="true">🔄</span>
+          <span data-i18n="refreshNews">Tải lại tin RSS</span>
+        </button>
+      </div>
+
+      <div id="news-status" class="info-banner hidden"></div>
+      <div id="news-sources-bar" class="chip-row"></div>
+      <div id="news-list" class="news-list"></div>
+    </section>
+
+    <!-- TAB 4: COMMUNITY EVENTS -->
+    <section id="panel-community" class="tab-panel" role="tabpanel" hidden>
+      <div class="section-header">
+        <div>
+          <h2 data-i18n="communityHeading">Góc Cộng Đồng Người Việt Tại Mỹ</h2>
+          <p class="section-desc" data-i18n="communityDesc">Lịch lễ hội, sinh hoạt văn hóa, hội thảo hỗ trợ cộng đồng người Việt tại Mỹ. Mọi bài gửi đều được quản trị viên duyệt trước khi hiển thị.</p>
+        </div>
+        <button id="btn-toggle-event-form" type="button" class="btn btn-primary">
+          <span aria-hidden="true">➕</span>
+          <span data-i18n="submitEventBtn">Gửi sự kiện mới</span>
+        </button>
+      </div>
+
+      <!-- Submit Event Form (Hidden by default) -->
+      <form id="community-event-form" class="panel-card form-card hidden">
+        <h3 data-i18n="submitEventTitle">Gửi sự kiện cộng đồng (Chờ duyệt trước khi đăng)</h3>
+        <p class="privacy-note" data-i18n="privacyEventNote">
+          🔒 Bảo vệ quyền riêng tư: Vui lòng chỉ nhập thông tin sự kiện công khai, không gửi số căn cước, địa chỉ nhà riêng hay thông tin cá nhân nhạy cảm.
+        </p>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="ev-title" data-i18n="evTitleLabel">Tên sự kiện *</label>
+            <input id="ev-title" type="text" required placeholder="Ví dụ: Hội chợ Tết Cộng Đồng">
+          </div>
+          <div class="form-group">
+            <label for="ev-location" data-i18n="evLocationLabel">Thành phố, Tiểu bang (Mỹ) *</label>
+            <input id="ev-location" type="text" required placeholder="Ví dụ: Westminster, CA">
+          </div>
+          <div class="form-group">
+            <label for="ev-date" data-i18n="evDateLabel">Ngày &amp; Giờ tổ chức (Giờ địa phương) *</label>
+            <input id="ev-date" type="datetime-local" required>
+          </div>
+          <div class="form-group">
+            <label for="ev-organizer" data-i18n="evOrganizerLabel">Đơn vị tổ chức *</label>
+            <input id="ev-organizer" type="text" required placeholder="Ví dụ: Hội Người Việt địa phương">
+          </div>
+          <div class="form-group full-width">
+            <label for="ev-desc" data-i18n="evDescLabel">Mô tả ngắn *</label>
+            <textarea id="ev-desc" rows="3" required placeholder="Nội dung sự kiện, vé vào cửa (miễn phí hay có phí)..."></textarea>
+          </div>
+          <div class="form-group full-width">
+            <label for="ev-link" data-i18n="evLinkLabel">Trang thông tin chính thức (không bắt buộc)</label>
+            <input id="ev-link" type="url" placeholder="https://...">
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" data-i18n="sendForApproval">Gửi chờ duyệt</button>
+          <button type="button" id="btn-cancel-event" class="btn btn-outline" data-i18n="cancel">Hủy</button>
+        </div>
+      </form>
+
+      <div id="event-submit-feedback" class="success-banner hidden"></div>
+      <div id="community-list" class="card-grid"></div>
+    </section>
+
+    <!-- TAB 5: ADMIN -->
+    <section id="panel-admin" class="tab-panel" role="tabpanel" hidden>
+      <div class="section-header">
+        <div>
+          <h2 data-i18n="adminHeading">Trang Quản Trị Ma TiVi</h2>
+          <p class="section-desc" data-i18n="adminDesc">Cập nhật lịch truyền hình, lịch bóng đá, đường dẫn nguồn chính thức, nguồn RSS báo chí và duyệt bài cộng đồng.</p>
+        </div>
+      </div>
+
+      <!-- Admin Lock Screen (Demo PIN) -->
+      <div id="admin-login-box" class="panel-card admin-lock">
+        <h3 data-i18n="adminUnlockTitle">Đăng nhập Quản trị viên (Bản chạy thử)</h3>
+        <p data-i18n="adminUnlockHint">Nhập mã PIN quản trị để mở khóa. Mã PIN mặc định của bản chạy thử là <strong>1234</strong>. Khi đưa lên mạng thật, hãy bảo vệ trang này bằng Cloudflare Access hoặc tài khoản quản trị riêng.</p>
+        <form id="admin-login-form" class="inline-form">
+          <label for="admin-pin" class="sr-only">Mã PIN</label>
+          <input id="admin-pin" type="password" inputmode="numeric" placeholder="Nhập mã PIN (1234)" required>
+          <button type="submit" class="btn btn-primary" data-i18n="unlockBtn">Mở khóa</button>
+        </form>
+        <p id="admin-pin-error" class="error-text hidden"></p>
+      </div>
+
+      <!-- Admin Workspace (Shown when unlocked) -->
+      <div id="admin-workspace" class="hidden">
+        <div class="admin-toolbar">
+          <div class="admin-subtabs">
+            <button type="button" class="btn btn-secondary admin-subtab active" data-admin-section="schedules" data-i18n="adminTabSchedules">📅 Lịch &amp; Link</button>
+            <button type="button" class="btn btn-outline admin-subtab" data-admin-section="moderation" data-i18n="adminTabModeration">✅ Duyệt cộng đồng <span id="pending-badge" class="badge badge-warn">0</span></button>
+            <button type="button" class="btn btn-outline admin-subtab" data-admin-section="rss" data-i18n="adminTabRss">📰 Nguồn RSS</button>
+            <button type="button" class="btn btn-outline admin-subtab" data-admin-section="backup" data-i18n="adminTabBackup">💾 Sao lưu JSON</button>
+          </div>
+          <button id="btn-admin-logout" type="button" class="btn btn-outline btn-compact" data-i18n="lockAdmin">Khóa lại</button>
+        </div>
+
+        <!-- Admin Section 1: Schedules & Official Links -->
+        <div id="admin-sec-schedules" class="admin-section">
+          <form id="admin-schedule-form" class="panel-card form-card">
+            <h3 id="schedule-form-title" data-i18n="addScheduleTitle">Thêm / Sửa lịch phát sóng hoặc trận bóng đá</h3>
+            <input type="hidden" id="sch-id">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="sch-type" data-i18n="schTypeLabel">Phân loại *</label>
+                <select id="sch-type" class="select-input">
+                  <option value="tv" data-i18n="typeTv">Truyền hình (TV)</option>
+                  <option value="football" data-i18n="typeFootball">Bóng đá</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="sch-channel" data-i18n="schChannelLabel">Tên kênh / Giải đấu *</label>
+                <input id="sch-channel" type="text" required placeholder="Ví dụ: Kênh Thời sự / V-League">
+              </div>
+              <div class="form-group full-width">
+                <label for="sch-title" data-i18n="schTitleLabel">Tên chương trình / Trận đấu *</label>
+                <input id="sch-title" type="text" required placeholder="Nhập tên chương trình hoặc hai đội thi đấu">
+              </div>
+              <div class="form-group">
+                <label for="sch-time-vn" data-i18n="schTimeVnLabel">Giờ chiếu theo Giờ Việt Nam (GMT+7) *</label>
+                <input id="sch-time-vn" type="datetime-local" required>
+              </div>
+              <div class="form-group">
+                <label for="sch-source-name" data-i18n="schSourceNameLabel">Tên nguồn chính thức *</label>
+                <input id="sch-source-name" type="text" required placeholder="Ví dụ: Trang web chính thức của đài">
+              </div>
+              <div class="form-group full-width">
+                <label for="sch-source-url" data-i18n="schSourceUrlLabel">Link trang / ứng dụng chính thức (https://...)</label>
+                <input id="sch-source-url" type="url" placeholder="https://... (Để trống nếu chỉ là dữ liệu mẫu)">
+              </div>
+              <div class="form-group full-width checkbox-row">
+                <input id="sch-is-sample" type="checkbox">
+                <label for="sch-is-sample" data-i18n="schIsSampleLabel">Đánh dấu mục này là "DỮ LIỆU MẪU" (bỏ chọn khi nhập lịch thật)</label>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" data-i18n="saveSchedule">Lưu lịch</button>
+              <button type="button" id="btn-reset-schedule-form" class="btn btn-outline" data-i18n="clearForm">Làm mới ô nhập</button>
+            </div>
+          </form>
+
+          <h3 class="sub-heading" data-i18n="existingSchedules">Danh sách lịch hiện có</h3>
+          <div id="admin-schedule-list" class="admin-list"></div>
+        </div>
+
+        <!-- Admin Section 2: Community Moderation -->
+        <div id="admin-sec-moderation" class="admin-section hidden">
+          <h3 class="sub-heading" data-i18n="pendingEventsHeading">Sự kiện chờ duyệt</h3>
+          <div id="admin-pending-list" class="admin-list"></div>
+
+          <h3 class="sub-heading" data-i18n="approvedEventsHeading">Sự kiện đã đăng công khai</h3>
+          <div id="admin-approved-list" class="admin-list"></div>
+        </div>
+
+        <!-- Admin Section 3: RSS Feeds -->
+        <div id="admin-sec-rss" class="admin-section hidden">
+          <form id="admin-rss-form" class="panel-card form-card">
+            <h3 data-i18n="addRssTitle">Thêm nguồn RSS báo chí chính thức</h3>
+            <p class="privacy-note" data-i18n="rssTermsAdminNote">Chỉ thêm đường dẫn RSS công khai mà tờ báo cho phép, luôn hiển thị tên báo và liên kết về bài gốc theo đúng điều khoản của báo.</p>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="rss-name" data-i18n="rssNameLabel">Tên tờ báo *</label>
+                <input id="rss-name" type="text" required placeholder="Ví dụ: Báo Tin Tức">
+              </div>
+              <div class="form-group">
+                <label for="rss-url" data-i18n="rssUrlLabel">Đường dẫn RSS (XML) *</label>
+                <input id="rss-url" type="url" required placeholder="https://example.vn/rss/tin-moi-nhat.rss">
+              </div>
+              <div class="form-group full-width">
+                <label for="rss-terms" data-i18n="rssTermsLabel">Link điều khoản / trang chủ của báo</label>
+                <input id="rss-terms" type="url" placeholder="https://example.vn">
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" data-i18n="addRssBtn">Thêm nguồn RSS</button>
+            </div>
+          </form>
+
+          <div id="admin-rss-list" class="admin-list"></div>
+        </div>
+
+        <!-- Admin Section 4: Export / Import JSON -->
+        <div id="admin-sec-backup" class="admin-section hidden">
+          <div class="panel-card">
+            <h3 data-i18n="backupTitle">Xuất / Nhập dữ liệu (JSON)</h3>
+            <p data-i18n="backupDesc">Dùng để sao lưu lịch đã cập nhật hoặc đưa sang máy chủ mới.</p>
+            <div class="form-actions">
+              <button id="btn-export-json" type="button" class="btn btn-primary" data-i18n="exportJson">Tải file JSON sao lưu</button>
+              <label class="btn btn-outline file-btn">
+                <span data-i18n="importJson">Nhập file JSON</span>
+                <input id="input-import-json" type="file" accept="application/json" hidden>
+              </label>
+              <button id="btn-reset-demo" type="button" class="btn btn-danger-outline" data-i18n="resetDemo">Khôi phục dữ liệu mẫu ban đầu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="container footer-inner">
+      <p><strong>Ma TiVi</strong> — <span data-i18n="footerPrinciples">Ứng dụng độc lập, không liên kết với VTV, VTVgo, HTV, FPT Play hay các đài truyền hình. Không phát lại luồng, không link lậu, không VPN/proxy. Thu thập ít dữ liệu cá nhân nhất có thể (lịch nhắc và cài đặt lưu ngay trên máy của bạn).</span></p>
+      <p class="footer-meta" data-i18n="footerPrivacy">Không cần đăng ký tài khoản • Không theo dõi quảng cáo • Bản chạy thử PWA</p>
+    </div>
+  </footer>
+
+  <!-- Modal Dialog (Install Guide / Sample Link Info / Reminder Confirmation) -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Thông báo</h3>
+        <button id="modal-close" type="button" class="btn btn-outline btn-compact" aria-label="Đóng">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
+

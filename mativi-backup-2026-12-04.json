@@ -1,0 +1,32 @@
+{
+  "schedules": [],
+  "rssSources": [
+    {
+      "id": "rss-1796399491398",
+      "name": "Báo Tuổi Trẻ",
+      "url": "https://tuoitre.vn/",
+      "termsUrl": "https://tuoitre.vn/"
+    }
+  ],
+  "sampleNews": [
+    {
+      "id": "sample-news-1",
+      "sourceName": "Báo Điện Tử Mẫu A",
+      "title": "[DỮ LIỆU MẪU] Tiêu đề tin tức Việt Nam minh họa cách hiển thị RSS (chỉ tiêu đề và link gốc)",
+      "link": "",
+      "termsUrl": "",
+      "pubDate": "2026-12-04T15:48:07.291Z",
+      "isSample": true
+    },
+    {
+      "id": "sample-news-2",
+      "sourceName": "Báo Điện Tử Mẫu B",
+      "title": "[DỮ LIỆU MẪU] Quản trị viên có thể thêm đường dẫn RSS công khai của từng báo trong mục Quản trị",
+      "link": "",
+      "termsUrl": "",
+      "pubDate": "2026-12-04T15:48:07.291Z",
+      "isSample": true
+    }
+  ],
+  "communityEvents": []
+}
