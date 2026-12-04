@@ -6,6 +6,12 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS"
-  }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "MATIVI_KV",
+      "id": "8c3eddd78fed4e0e9a99903c5498a1c7"
+    }
+  ]
 }
 
