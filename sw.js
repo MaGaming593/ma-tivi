@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mativi-v4';
+const CACHE_NAME = 'mativi-v5';
 const APP_SHELL = [
   './',
   './index.html',
@@ -48,20 +48,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first with network update for static app shell
+  // Network-first with cache fallback so deployed updates appear immediately
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request)
-        .then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
-    })
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.status === 200 && response.type === 'basic') {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
 

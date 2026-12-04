@@ -47,15 +47,32 @@ export const Storage = {
         }
         localStorage.setItem('mativi_migrated_vnexpress_v1', '1');
       }
-      if (!localStorage.getItem('mativi_migrated_official_v1')) {
+      if (!localStorage.getItem('mativi_migrated_official_v2')) {
         parsed.rssSources = Array.isArray(parsed.rssSources) ? parsed.rssSources : [];
-        if (!parsed.rssSources.some((s) => s.url === 'https://www.vietnamplus.vn/rss/home.rss')) {
-          parsed.rssSources.push({
+        const newFeeds = [
+          {
             id: 'rss-vietnamplus-home',
             name: 'VietnamPlus',
             url: 'https://www.vietnamplus.vn/rss/home.rss',
             termsUrl: 'https://www.vietnamplus.vn/'
-          });
+          },
+          {
+            id: 'rss-thethao247-home',
+            name: 'Thể Thao 247',
+            url: 'https://thethao247.vn/trang-chu.rss',
+            termsUrl: 'https://thethao247.vn/'
+          },
+          {
+            id: 'rss-kenh14-star',
+            name: 'Kênh 14 — Star',
+            url: 'https://kenh14.vn/star.rss',
+            termsUrl: 'https://kenh14.vn/star.chn'
+          }
+        ];
+        for (const feed of newFeeds) {
+          if (!parsed.rssSources.some((s) => s.url === feed.url)) {
+            parsed.rssSources.push(feed);
+          }
         }
 
         const officialUpdates = {
@@ -87,7 +104,7 @@ export const Storage = {
           }
         }
         this.saveData(parsed);
-        localStorage.setItem('mativi_migrated_official_v1', '1');
+        localStorage.setItem('mativi_migrated_official_v2', '1');
       }
       return parsed;
     } catch {

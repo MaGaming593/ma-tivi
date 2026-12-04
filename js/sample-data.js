@@ -113,6 +113,18 @@ export function createInitialSampleData() {
         name: 'VietnamPlus',
         url: 'https://www.vietnamplus.vn/rss/home.rss',
         termsUrl: 'https://www.vietnamplus.vn/'
+      },
+      {
+        id: 'rss-thethao247-home',
+        name: 'Thể Thao 247',
+        url: 'https://thethao247.vn/trang-chu.rss',
+        termsUrl: 'https://thethao247.vn/'
+      },
+      {
+        id: 'rss-kenh14-star',
+        name: 'Kênh 14 — Star',
+        url: 'https://kenh14.vn/star.rss',
+        termsUrl: 'https://kenh14.vn/star.chn'
       }
     ],
 
