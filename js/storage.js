@@ -7,20 +7,24 @@ const PREFS_KEY = 'mativi_prefs_v1';
 
 /**
  * Storage repository.
- * Prototype uses browser localStorage so zero personal data leaves the user's device.
- * Structured cleanly so schedules/reports/events can be switched to Cloudflare D1 or Supabase API later.
+ * - Syncs shared schedules, RSS sources, US availability reports, and community events
+ *   with Cloudflare KV (/api/data, /api/admin/data) when KV is bound.
+ * - Falls back cleanly to localStorage when running locally or before KV is bound.
+ * - Reminders, user preferences, and vote deduplication always stay private on the user's device.
  */
 export const Storage = {
+  kvEnabled: false,
+  adminPin: '',
+
   loadData() {
     try {
       const raw = localStorage.getItem(DATA_KEY);
       if (!raw) {
         const initial = createInitialSampleData();
-        this.saveData(initial);
+        this.saveLocalData(initial);
         return initial;
       }
       const parsed = JSON.parse(raw);
-      // Seed verified Tuoi Tre RSS once if user previously had no RSS sources configured
       if (!localStorage.getItem('mativi_migrated_tuoitre_v1')) {
         parsed.rssSources = Array.isArray(parsed.rssSources) ? parsed.rssSources : [];
         if (!parsed.rssSources.some((s) => s.url === 'https://tuoitre.vn/rss/tin-moi-nhat.rss')) {
@@ -30,7 +34,7 @@ export const Storage = {
             url: 'https://tuoitre.vn/rss/tin-moi-nhat.rss',
             termsUrl: 'https://tuoitre.vn/rss.htm'
           });
-          this.saveData(parsed);
+          this.saveLocalData(parsed);
         }
         localStorage.setItem('mativi_migrated_tuoitre_v1', '1');
       }
@@ -43,7 +47,7 @@ export const Storage = {
             url: 'https://vnexpress.net/rss/tin-moi-nhat.rss',
             termsUrl: 'https://vnexpress.net/rss'
           });
-          this.saveData(parsed);
+          this.saveLocalData(parsed);
         }
         localStorage.setItem('mativi_migrated_vnexpress_v1', '1');
       }
@@ -74,7 +78,6 @@ export const Storage = {
             parsed.rssSources.push(feed);
           }
         }
-
         const officialUpdates = {
           'sample-tv-1': {
             channel: 'VTV1',
@@ -95,7 +98,6 @@ export const Storage = {
             officialUrl: 'https://vtvgo.vn/'
           }
         };
-
         if (Array.isArray(parsed.schedules)) {
           for (const item of parsed.schedules) {
             if (officialUpdates[item.id] && !item.officialUrl) {
@@ -103,19 +105,122 @@ export const Storage = {
             }
           }
         }
-        this.saveData(parsed);
+        this.saveLocalData(parsed);
         localStorage.setItem('mativi_migrated_official_v2', '1');
       }
       return parsed;
     } catch {
       const initial = createInitialSampleData();
-      this.saveData(initial);
+      this.saveLocalData(initial);
       return initial;
     }
   },
 
-  saveData(data) {
+  saveLocalData(data) {
     localStorage.setItem(DATA_KEY, JSON.stringify(data));
+  },
+
+  saveData(data) {
+    this.saveLocalData(data);
+    if (this.kvEnabled && this.adminPin) {
+      fetch('/api/admin/data', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Admin-Pin': this.adminPin
+        },
+        body: JSON.stringify(data)
+      }).catch(() => {});
+    }
+  },
+
+  async fetchSharedData() {
+    try {
+      const resp = await fetch('/api/data', { cache: 'no-store' });
+      if (!resp.ok) return { kvEnabled: false, data: null };
+      const payload = await resp.json();
+      this.kvEnabled = Boolean(payload.kvEnabled);
+      if (payload.kvEnabled && payload.data) {
+        this.saveLocalData(payload.data);
+        return { kvEnabled: true, data: payload.data };
+      }
+      return { kvEnabled: this.kvEnabled, data: null };
+    } catch {
+      return { kvEnabled: false, data: null };
+    }
+  },
+
+  async verifyAdminPin(pin) {
+    try {
+      const resp = await fetch('/api/admin/verify', {
+        method: 'POST',
+        headers: { 'X-Admin-Pin': pin }
+      });
+      if (resp.status === 401) return { ok: false, kvEnabled: true };
+      if (resp.ok) {
+        const payload = await resp.json();
+        this.kvEnabled = Boolean(payload.kvEnabled);
+        this.adminPin = pin;
+        return { ok: true, kvEnabled: this.kvEnabled };
+      }
+    } catch {
+      // Fallback for local python server
+    }
+    const ok = pin === '1234';
+    if (ok) this.adminPin = pin;
+    return { ok, kvEnabled: false };
+  },
+
+  async fetchAdminData() {
+    if (!this.kvEnabled || !this.adminPin) return null;
+    try {
+      const resp = await fetch('/api/admin/data', {
+        headers: { 'X-Admin-Pin': this.adminPin },
+        cache: 'no-store'
+      });
+      if (!resp.ok) return null;
+      const payload = await resp.json();
+      if (payload.data) {
+        this.saveLocalData(payload.data);
+        return payload.data;
+      }
+      // First time KV is empty: seed KV with current local data so US users see it immediately
+      const local = this.loadData();
+      this.saveData(local);
+      return local;
+    } catch {
+      return null;
+    }
+  },
+
+  async pushReport(scheduleId, status, prevVote) {
+    if (!this.kvEnabled) return null;
+    try {
+      const resp = await fetch('/api/report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scheduleId, status, prevVote })
+      });
+      if (!resp.ok) return null;
+      const payload = await resp.json();
+      return payload.reports || null;
+    } catch {
+      return null;
+    }
+  },
+
+  async submitCommunityEvent(ev) {
+    if (!this.kvEnabled) return false;
+    try {
+      const resp = await fetch('/api/community/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(ev)
+      });
+      return resp.ok;
+    } catch {
+      return false;
+    }
   },
 
   resetToSample() {
@@ -164,4 +269,3 @@ export const Storage = {
     localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
   }
 };
-

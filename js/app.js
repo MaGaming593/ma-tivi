@@ -285,7 +285,7 @@ function fireReminderAlert(item, minutesBefore) {
 }
 
 /* ---------------- US AVAILABILITY REPORTING ---------------- */
-function reportUsStatus(scheduleId, status) {
+async function reportUsStatus(scheduleId, status) {
   const item = state.data.schedules.find((s) => s.id === scheduleId);
   if (!item) return;
 
@@ -307,11 +307,18 @@ function reportUsStatus(scheduleId, status) {
   item.reports.lastReportedAt = new Date().toISOString();
 
   state.userVotes[scheduleId] = status;
-  Storage.saveData(state.data);
+  Storage.saveLocalData(state.data);
   Storage.saveUserVotes(state.userVotes);
 
   showToast(t('toastReportSaved'));
   renderSchedules();
+
+  const syncedReports = await Storage.pushReport(scheduleId, status, prevVote);
+  if (syncedReports) {
+    item.reports = syncedReports;
+    Storage.saveLocalData(state.data);
+    renderSchedules();
+  }
 }
 
 /* ---------------- RENDER SCHEDULES (TV & FOOTBALL) ---------------- */
@@ -933,7 +940,7 @@ function bindEvents() {
     evForm?.reset();
   });
 
-  evForm?.addEventListener('submit', (e) => {
+  evForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const newEv = {
       id: `ev-${Date.now()}`,
@@ -948,7 +955,8 @@ function bindEvents() {
       createdAt: new Date().toISOString()
     };
     state.data.communityEvents.unshift(newEv);
-    Storage.saveData(state.data);
+    Storage.saveLocalData(state.data);
+    await Storage.submitCommunityEvent(newEv);
     evForm.reset();
     evForm.classList.add('hidden');
 
@@ -961,15 +969,28 @@ function bindEvents() {
   });
 
   // Admin unlock
-  document.getElementById('admin-login-form')?.addEventListener('submit', (e) => {
+  document.getElementById('admin-login-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const pinInput = document.getElementById('admin-pin');
     const errEl = document.getElementById('admin-pin-error');
-    if (pinInput.value.trim() === DEMO_ADMIN_PIN) {
+    const pin = pinInput.value.trim();
+    const res = await Storage.verifyAdminPin(pin);
+    if (res.ok) {
       state.adminUnlocked = true;
       pinInput.value = '';
       errEl?.classList.add('hidden');
+      const fullData = await Storage.fetchAdminData();
+      if (fullData) {
+        state.data = fullData;
+        renderSchedules();
+        renderCommunity();
+      }
       renderAdmin();
+      showToast(
+        Storage.kvEnabled
+          ? '☁️ Đã kết nối Cloudflare KV — mọi thay đổi sẽ đồng bộ cho tất cả người dùng!'
+          : '💾 Đang ở chế độ cục bộ (chưa gắn Cloudflare KV)'
+      );
     } else if (errEl) {
       errEl.textContent = t('pinWrongError');
       errEl.classList.remove('hidden');
@@ -978,6 +999,7 @@ function bindEvents() {
 
   document.getElementById('btn-admin-logout')?.addEventListener('click', () => {
     state.adminUnlocked = false;
+    Storage.adminPin = '';
     renderAdmin();
   });
 
@@ -1089,11 +1111,19 @@ function registerServiceWorker() {
   }
 }
 
-function init() {
+async function init() {
   bindEvents();
   applyLanguage();
-  loadRssNews();
   registerServiceWorker();
+
+  const shared = await Storage.fetchSharedData();
+  if (shared.data) {
+    state.data = shared.data;
+    renderSchedules();
+    renderCommunity();
+    renderAdmin();
+  }
+  loadRssNews();
 
   setInterval(updateLiveClocks, 1000);
   setInterval(checkDueReminders, 15000);
