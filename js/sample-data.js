@@ -94,8 +94,15 @@ export function createInitialSampleData() {
       }
     ],
 
-    // RSS sources start empty of unverified URLs; admin adds official RSS URLs explicitly.
-    rssSources: [],
+    // Official public RSS sources configured for Ma TiVi (headlines + original links only)
+    rssSources: [
+      {
+        id: 'rss-tuoitre-home',
+        name: 'Báo Tuổi Trẻ',
+        url: 'https://tuoitre.vn/rss/tin-moi-nhat.rss',
+        termsUrl: 'https://tuoitre.vn/rss.htm'
+      }
+    ],
 
     // Clearly marked sample news items shown until admin adds live RSS sources
     sampleNews: [

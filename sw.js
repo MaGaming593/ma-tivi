@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mativi-v1';
+const CACHE_NAME = 'mativi-v2';
 const APP_SHELL = [
   './',
   './index.html',

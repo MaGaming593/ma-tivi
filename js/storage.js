@@ -19,7 +19,22 @@ export const Storage = {
         this.saveData(initial);
         return initial;
       }
-      return JSON.parse(raw);
+      const parsed = JSON.parse(raw);
+      // Seed verified Tuoi Tre RSS once if user previously had no RSS sources configured
+      if (!localStorage.getItem('mativi_migrated_tuoitre_v1')) {
+        parsed.rssSources = Array.isArray(parsed.rssSources) ? parsed.rssSources : [];
+        if (!parsed.rssSources.some((s) => s.url === 'https://tuoitre.vn/rss/tin-moi-nhat.rss')) {
+          parsed.rssSources.push({
+            id: 'rss-tuoitre-home',
+            name: 'Báo Tuổi Trẻ',
+            url: 'https://tuoitre.vn/rss/tin-moi-nhat.rss',
+            termsUrl: 'https://tuoitre.vn/rss.htm'
+          });
+          this.saveData(parsed);
+        }
+        localStorage.setItem('mativi_migrated_tuoitre_v1', '1');
+      }
+      return parsed;
     } catch {
       const initial = createInitialSampleData();
       this.saveData(initial);
