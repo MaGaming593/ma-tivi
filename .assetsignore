@@ -1,4 +1,5 @@
 .git
+.wrangler
 .assetsignore
 worker.js
 wrangler.jsonc
@@ -6,3 +7,4 @@ server.py
 functions
 README.md
 mativi-backup-*.json
+

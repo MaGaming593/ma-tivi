@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "mativi",
+  "name": "ma-tivi",
   "main": "worker.js",
   "compatibility_date": "2026-04-01",
   "assets": {
@@ -8,3 +8,4 @@
     "binding": "ASSETS"
   }
 }
+
