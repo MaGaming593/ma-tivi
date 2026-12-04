@@ -101,6 +101,12 @@ export function createInitialSampleData() {
         name: 'Báo Tuổi Trẻ',
         url: 'https://tuoitre.vn/rss/tin-moi-nhat.rss',
         termsUrl: 'https://tuoitre.vn/rss.htm'
+      },
+      {
+        id: 'rss-vnexpress-home',
+        name: 'VnExpress',
+        url: 'https://vnexpress.net/rss/tin-moi-nhat.rss',
+        termsUrl: 'https://vnexpress.net/rss'
       }
     ],
 

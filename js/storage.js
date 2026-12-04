@@ -34,6 +34,19 @@ export const Storage = {
         }
         localStorage.setItem('mativi_migrated_tuoitre_v1', '1');
       }
+      if (!localStorage.getItem('mativi_migrated_vnexpress_v1')) {
+        parsed.rssSources = Array.isArray(parsed.rssSources) ? parsed.rssSources : [];
+        if (!parsed.rssSources.some((s) => s.url === 'https://vnexpress.net/rss/tin-moi-nhat.rss')) {
+          parsed.rssSources.push({
+            id: 'rss-vnexpress-home',
+            name: 'VnExpress',
+            url: 'https://vnexpress.net/rss/tin-moi-nhat.rss',
+            termsUrl: 'https://vnexpress.net/rss'
+          });
+          this.saveData(parsed);
+        }
+        localStorage.setItem('mativi_migrated_vnexpress_v1', '1');
+      }
       return parsed;
     } catch {
       const initial = createInitialSampleData();
