@@ -468,7 +468,7 @@ function renderScheduleCard(item) {
         }
         ${
           hasOfficialUrl
-            ? `<a href="${escapeHtml(item.officialUrl)}" target="_blank" rel="noopener noreferrer" class="btn ${watchableInApp || hasUsUrl ? 'btn-outline btn-compact' : 'btn-official'}">
+            ? `<a href="${escapeHtml(item.officialUrl)}" target="_blank" rel="noopener noreferrer" class="btn ${watchableInApp || hasUsUrl ? 'btn-domestic-vn btn-compact' : 'btn-official'}">
                  ${escapeHtml(watchableInApp || hasUsUrl ? t('openVnDomesticSource') : t('openOfficialSource'))}
                </a>`
             : !watchableInApp && !hasUsUrl

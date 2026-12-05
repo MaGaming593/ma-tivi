@@ -74,4 +74,12 @@
 - **Đọc điểm tin bằng giọng nói & tóm tắt RSS (Phương án C):** `/api/rss` trích xuất thêm đoạn tóm tắt ngắn (`summary`) từ RSS công khai; thêm nút **`🔊 Nghe đọc điểm tin`** (đọc lần lượt 8 tin mới như đài phát thanh) và **`🔊 Nghe tin này`** trên từng tin cho người lớn tuổi.
 - Gắn và kích hoạt thành công **Cloudflare KV (`MATIVI_KV`)** để quản trị viên nhập lịch/link từ Việt Nam là người dùng bên Mỹ mở web lên thấy ngay.
 - Thêm nút **`🔄 Đồng bộ`**, **`☁️ Đồng bộ lên máy chủ`**, **`↩️ Gỡ báo cáo / Phục hồi`**, xóa phần nhắc lịch cũ và hiển thị rõ múi giờ **`Mỹ — Chicago / Texas (Central - CT)`**.
+- **Giao diện thẻ kênh mới nhất:** Chỉ hiển thị **Logo kênh** (`assets/channels/*.png`) + **Tên kênh** (xóa các dòng mô tả thừa và khung thời gian trên thẻ); sửa chuẩn `VTV4`, `VTV6`, thêm `VTV10`, tách riêng nguồn phát của `VTV5`, `VTV5 Tây Nam Bộ`, `VTV5 Tây Nguyên`; tô khung nền **vàng nhạt** (`.btn-domestic-vn`) cho nút **`🇻🇳 Mở trang nội địa VN ↗`** để phân biệt rõ với nút xanh xem trực tiếp tại Mỹ.
+
+---
+
+## 6. Kế hoạch mở rộng tiếp theo (khi cần)
+1. Bổ sung thêm các đài địa phương miền Nam / miền Tây mở toàn cầu cho kiều bào tại Mỹ (ví dụ: THVL, Đài Hà Nội, VOV Phát thanh Đối ngoại) nếu người dùng có nhu cầu.
+2. Gắn tên miền riêng (custom domain) trên Cloudflare cho dễ nhớ hơn đường dẫn `*.workers.dev`.
+3. Thêm bộ lọc tìm kiếm nhanh kênh hoặc chuyên mục tin tức theo chủ đề (Thời sự, Thể thao, Đời sống, Kiều bào).
 
