@@ -12,49 +12,34 @@ const PREFS_KEY = 'mativi_prefs_v1';
  * - Falls back cleanly to localStorage when running locally or before KV is bound.
  * - Reminders, user preferences, and vote deduplication always stay private on the user's device.
  */
-const US_FALLBACK_DEFAULTS = {
-  'sample-tv-1': {
-    usFriendlyUrl: 'https://www.youtube.com/@vtv24',
-    youtubeChannelId: 'UCabsTV34JwALXKGMqHpvUiA'
-  },
-  'sample-tv-2': {
-    usFriendlyUrl: 'https://www.youtube.com/@HTVTinTuc',
-    youtubeChannelId: 'UCZYKmEA2iQOSbyKc6xj5Vfw'
-  },
-  'sample-tv-3': {
-    channel: 'VTV4 Kiều Bào',
-    usFriendlyUrl: 'https://www.youtube.com/@VTV4go',
-    youtubeChannelId: 'UCQ4JPrrur8XOuxNugXmc39g'
-  },
-  'sample-fb-1': {
-    usFriendlyUrl: 'https://www.youtube.com/c/VFFChannel',
-    youtubeChannelId: 'UCndcERoL9eG-XNljgUk1Gag'
-  },
-  'sample-fb-2': {
-    usFriendlyUrl: 'https://www.youtube.com/c/VFFChannel',
-    youtubeChannelId: 'UCndcERoL9eG-XNljgUk1Gag'
-  }
-};
-
 function enrichWithUsFallbacks(data) {
   if (!data || !Array.isArray(data.schedules)) return data;
   const defaultChannels = getDefaultTvChannels();
   const defaultMap = Object.fromEntries(defaultChannels.map((c) => [c.id, c]));
 
+  // Force-sync built-in TV channels so fixed URLs, logos, VTV4/VTV6/VTV10, and VTV5 regional queries are always exact
   for (const item of data.schedules) {
-    const def = US_FALLBACK_DEFAULTS[item.id] || defaultMap[item.id];
+    const def = defaultMap[item.id];
     if (def) {
-      if (!item.usFriendlyUrl) item.usFriendlyUrl = def.usFriendlyUrl;
-      if (!item.youtubeChannelId) item.youtubeChannelId = def.youtubeChannelId;
-      if (item.id === 'sample-tv-3' && item.channel === 'Vietnam Today') item.channel = 'VTV4';
+      item.order = def.order;
+      item.channel = def.channel;
+      item.logoUrl = def.logoUrl;
+      item.officialUrl = def.officialUrl;
+      item.usFriendlyUrl = def.usFriendlyUrl;
+      item.youtubeChannelId = def.youtubeChannelId;
+      item.youtubeQuery = def.youtubeQuery || '';
+    } else if (item.id === 'sample-fb-1') {
+      item.order = 101;
+      if (!item.usFriendlyUrl) item.usFriendlyUrl = 'https://www.youtube.com/c/VFFChannel';
+      if (!item.youtubeChannelId) item.youtubeChannelId = 'UCndcERoL9eG-XNljgUk1Gag';
     }
   }
 
-  // Ensure the full lineup of official VTV1..VTV9, Vietnam Today, VTV5 regional channels is present
+  // Ensure all 14 default TV channels exist
   const existingIds = new Set(data.schedules.map((s) => s.id));
   for (const ch of defaultChannels) {
     if (!existingIds.has(ch.id)) {
-      data.schedules.push(ch);
+      data.schedules.push({ ...ch });
     }
   }
   return data;

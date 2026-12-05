@@ -124,12 +124,53 @@ async function handleRssRequest(request) {
   }
 }
 
-/* ---------------- OFFICIAL YOUTUBE PUBLIC ATOM FEED ---------------- */
+/* ---------------- OFFICIAL YOUTUBE PUBLIC ATOM FEED & REGIONAL QUERY ---------------- */
 async function handleYouTubeFeed(request) {
   const reqUrl = new URL(request.url);
   const channelId = (reqUrl.searchParams.get('channelId') || '').trim();
+  const query = (reqUrl.searchParams.get('q') || '').trim();
+
   if (!/^UC[0-9A-Za-z_-]{20,28}$/.test(channelId)) {
     return jsonResponse({ error: 'Invalid YouTube channelId' }, 400);
+  }
+
+  // Optional regional program filter (e.g., VTV5 Tây Nam Bộ vs VTV5 Tây Nguyên)
+  if (query && query.length <= 100) {
+    try {
+      const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+      const sResp = await fetch(searchUrl, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+          'Accept-Language': 'vi-VN,vi;q=0.9,en;q=0.8'
+        },
+        cf: { cacheTtl: 600, cacheEverything: true }
+      });
+      if (sResp.ok) {
+        const html = await sResp.text();
+        const re = /"videoRenderer":\{"videoId":"([0-9A-Za-z_-]{11})".*?"title":\{"runs":\[\{"text":"([^"]+)"\}\]/g;
+        const videos = [];
+        const seen = new Set();
+        let m;
+        while ((m = re.exec(html)) !== null && videos.length < 10) {
+          const vid = m[1];
+          const title = decodeXmlEntities(m[2]);
+          if (!seen.has(vid)) {
+            seen.add(vid);
+            videos.push({
+              videoId: vid,
+              title,
+              published: '',
+              watchUrl: `https://www.youtube.com/watch?v=${vid}`
+            });
+          }
+        }
+        if (videos.length > 0) {
+          return jsonResponse({ channelId, videos }, 200, { 'Cache-Control': 'public, max-age=600' });
+        }
+      }
+    } catch {
+      // Fall back to channel Atom feed below
+    }
   }
 
   const feedUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`;

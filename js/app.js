@@ -39,6 +39,14 @@ function escapeHtml(str = '') {
     .replace(/'/g, '&#39;');
 }
 
+function isSafeImageSrc(src = '') {
+  if (!src) return false;
+  if (src.startsWith('assets/channels/') && /^[a-z0-9/_.-]+$/i.test(src) && !src.includes('..')) {
+    return true;
+  }
+  return isSafeHttpUrl(src);
+}
+
 function isSafeHttpUrl(url) {
   if (!url) return false;
   try {
@@ -238,17 +246,18 @@ async function openInAppPlayer(scheduleId) {
   // Case 1: Direct YouTube video/live/playlist URL
   const directEmbed = parseYouTubeEmbedUrl(item.usFriendlyUrl) || parseYouTubeEmbedUrl(item.officialUrl);
   if (directEmbed && !item.youtubeChannelId) {
-    titleEl.textContent = `${item.channel} — ${item.title}`;
+    titleEl.textContent = item.channel;
     iframe.src = directEmbed;
     epWrap?.classList.add('hidden');
     return;
   }
 
-  // Case 2: Official YouTube Channel ID -> load 10 newest official broadcasts
+  // Case 2: Official YouTube Channel ID (+ optional regional query) -> load 10 newest broadcasts
   if (item.youtubeChannelId) {
     titleEl.textContent = t('loadingPlayer');
     try {
-      const resp = await fetch(`/api/youtube?channelId=${encodeURIComponent(item.youtubeChannelId)}`);
+      const qParam = item.youtubeQuery ? `&q=${encodeURIComponent(item.youtubeQuery)}` : '';
+      const resp = await fetch(`/api/youtube?channelId=${encodeURIComponent(item.youtubeChannelId)}${qParam}`);
       if (resp.ok) {
         const payload = await resp.json();
         const videos = Array.isArray(payload.videos) ? payload.videos : [];
@@ -276,9 +285,8 @@ async function openInAppPlayer(scheduleId) {
     } catch {
       // Fallback to uploads playlist below
     }
-    // Fallback if XML feed unreachable: official UU uploads playlist
     const uuList = 'UU' + item.youtubeChannelId.slice(2);
-    titleEl.textContent = `${item.channel} — ${item.title}`;
+    titleEl.textContent = item.channel;
     iframe.src = `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(uuList)}&autoplay=1&rel=0`;
     epWrap?.classList.add('hidden');
   }
@@ -420,10 +428,6 @@ async function reportUsStatus(scheduleId, status) {
 /* ---------------- RENDER SCHEDULES (TV & FOOTBALL) ---------------- */
 function renderScheduleCard(item) {
   const userTz = getEffectiveUserTimeZone();
-  const localStr = formatDateTime(item.startTimeIso, userTz);
-  const vnStr = formatDateTime(item.startTimeIso, VN_TZ);
-  const dayShift = getVnDayShiftBadge(item.startTimeIso, userTz);
-
   const works = item.reports?.works || 0;
   const blocked = item.reports?.blocked || 0;
   const lastDate = item.reports?.lastReportedAt
@@ -434,21 +438,18 @@ function renderScheduleCard(item) {
   const hasOfficialUrl = isSafeHttpUrl(item.officialUrl);
   const hasUsUrl = isSafeHttpUrl(item.usFriendlyUrl);
   const watchableInApp = canWatchInApp(item);
-  const likelyBlockedInUs = blocked > works && hasOfficialUrl && (watchableInApp || hasUsUrl);
+  const hasLogo = isSafeImageSrc(item.logoUrl);
 
   return `
     <article class="card">
-      <div class="card-top">
-        <span class="badge badge-channel">${escapeHtml(item.channel)}</span>
-        ${item.isSample ? `<span class="badge badge-sample">${escapeHtml(t('sampleBadge'))}</span>` : ''}
-      </div>
-
-      <h3 class="card-title">${escapeHtml(item.title)}</h3>
-
-      <div class="time-box">
-        <div class="time-primary">🕒 ${escapeHtml(t('localTimePrefix'))} ${escapeHtml(localStr)}</div>
-        <div class="time-secondary">🇻🇳 ${escapeHtml(t('vnTimePrefix'))} ${escapeHtml(vnStr)} ${dayShift}</div>
-      </div>
+      ${
+        hasLogo
+          ? `<div class="channel-logo-banner">
+               <img src="${escapeHtml(item.logoUrl)}" alt="${escapeHtml(item.channel)}" loading="lazy">
+             </div>`
+          : ''
+      }
+      <h3 class="channel-card-name">${escapeHtml(item.channel)}</h3>
 
       <div class="source-actions-stack">
         ${
@@ -476,15 +477,6 @@ function renderScheduleCard(item) {
                  </button>`
               : ''
         }
-        ${
-          hasUsUrl && watchableInApp
-            ? `<a href="${escapeHtml(item.usFriendlyUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-compact">
-                 ${escapeHtml(t('openUsSource'))}
-               </a>`
-            : ''
-        }
-        ${likelyBlockedInUs ? `<div class="clock-zone" style="color:#B45309;font-weight:700;">${escapeHtml(t('mayBlockInUsNote'))}</div>` : ''}
-        <div class="clock-zone">${escapeHtml(item.officialSourceName)}</div>
       </div>
 
       <div class="status-box">
@@ -519,7 +511,7 @@ function renderScheduleCard(item) {
 
 function renderSchedules() {
   const sorted = [...state.data.schedules].sort(
-    (a, b) => new Date(a.startTimeIso) - new Date(b.startTimeIso)
+    (a, b) => (a.order ?? 999) - (b.order ?? 999)
   );
   const tvItems = sorted.filter((s) => s.type === 'tv');
   const fbItems = sorted.filter((s) => s.type === 'football');
@@ -529,12 +521,15 @@ function renderSchedules() {
     stripEl.innerHTML = tvItems
       .map((item) => {
         const watchable = canWatchInApp(item);
+        const logoHtml = isSafeImageSrc(item.logoUrl)
+          ? `<img src="${escapeHtml(item.logoUrl)}" alt="" class="channel-pill-logo" loading="lazy">`
+          : '';
         return watchable
           ? `<button type="button" class="channel-pill ${state.activeChannelId === item.id ? 'active' : ''}" data-watch-inapp="${escapeHtml(item.id)}">
-               ${escapeHtml(item.channel)}
+               ${logoHtml}<span>${escapeHtml(item.channel)}</span>
              </button>`
-          : `<a href="${escapeHtml(item.officialUrl || '#')}" target="_blank" rel="noopener noreferrer" class="channel-pill" style="text-decoration:none;display:inline-flex;align-items:center;">
-               ${escapeHtml(item.channel)} ↗
+          : `<a href="${escapeHtml(item.officialUrl || '#')}" target="_blank" rel="noopener noreferrer" class="channel-pill" style="text-decoration:none;">
+               ${logoHtml}<span>${escapeHtml(item.channel)} ↗</span>
              </a>`;
       })
       .join('');
@@ -746,17 +741,16 @@ function renderAdmin() {
   // 1. Admin schedule list
   const schList = document.getElementById('admin-schedule-list');
   if (schList) {
-    schList.innerHTML = state.data.schedules
+    schList.innerHTML = [...state.data.schedules]
+      .sort((a, b) => (a.order ?? 999) - (b.order ?? 999))
       .map(
         (s) => `
         <div class="admin-row">
           <div>
-            <strong>${escapeHtml(s.title)}</strong>
-            ${s.isSample ? `<span class="badge badge-sample">${escapeHtml(t('sampleBadge'))}</span>` : ''}
+            <strong>${escapeHtml(s.channel)}</strong>
             <div class="clock-zone">
-              ${escapeHtml(s.type.toUpperCase())} • ${escapeHtml(s.channel)} • VN: ${escapeHtml(formatDateTime(s.startTimeIso, VN_TZ))}
+              ${escapeHtml(s.type.toUpperCase())} ${s.officialUrl ? `• VN: ${escapeHtml(s.officialUrl)}` : ''} ${s.usFriendlyUrl ? `• US: ${escapeHtml(s.usFriendlyUrl)}` : ''}
             </div>
-            <div class="clock-zone">${escapeHtml(s.officialSourceName)} ${s.officialUrl ? `(${escapeHtml(s.officialUrl)})` : ''}</div>
           </div>
           <div class="admin-row-actions">
             <button type="button" class="btn btn-outline btn-compact" data-admin-edit-sch="${escapeHtml(s.id)}">${escapeHtml(t('editBtn'))}</button>
@@ -1022,13 +1016,10 @@ function bindEvents() {
         document.getElementById('sch-id').value = item.id;
         document.getElementById('sch-type').value = item.type;
         document.getElementById('sch-channel').value = item.channel;
-        document.getElementById('sch-title').value = item.title;
-        document.getElementById('sch-time-vn').value = toVnDatetimeLocalValue(item.startTimeIso);
-        document.getElementById('sch-source-name').value = item.officialSourceName;
+        document.getElementById('sch-logo-url').value = item.logoUrl || '';
         document.getElementById('sch-source-url').value = item.officialUrl || '';
         document.getElementById('sch-us-url').value = item.usFriendlyUrl || '';
         document.getElementById('sch-yt-cid').value = item.youtubeChannelId || '';
-        document.getElementById('sch-is-sample').checked = Boolean(item.isSample);
         document.getElementById('admin-schedule-form').scrollIntoView({ behavior: 'smooth' });
       }
       return;
@@ -1174,23 +1165,23 @@ function bindEvents() {
   schForm?.addEventListener('submit', (e) => {
     e.preventDefault();
     const existingId = document.getElementById('sch-id').value;
+    const prev = state.data.schedules.find((s) => s.id === existingId);
+    const channelName = document.getElementById('sch-channel').value.trim();
     const record = {
       id: existingId || `sch-${Date.now()}`,
+      order: prev?.order ?? 500,
       type: document.getElementById('sch-type').value,
-      channel: document.getElementById('sch-channel').value.trim(),
-      title: document.getElementById('sch-title').value.trim(),
-      startTimeIso: vnDatetimeLocalToIso(document.getElementById('sch-time-vn').value),
-      officialSourceName: document.getElementById('sch-source-name').value.trim(),
+      channel: channelName,
+      logoUrl: document.getElementById('sch-logo-url').value.trim(),
       officialUrl: document.getElementById('sch-source-url').value.trim(),
       usFriendlyUrl: document.getElementById('sch-us-url').value.trim(),
       youtubeChannelId: document.getElementById('sch-yt-cid').value.trim(),
-      isSample: document.getElementById('sch-is-sample').checked,
-      reports: { works: 0, blocked: 0, lastReportedAt: null }
+      youtubeQuery: prev?.youtubeQuery || '',
+      reports: prev?.reports || { works: 0, blocked: 0, lastReportedAt: null }
     };
 
     const idx = state.data.schedules.findIndex((s) => s.id === record.id);
     if (idx >= 0) {
-      record.reports = state.data.schedules[idx].reports || record.reports;
       state.data.schedules[idx] = record;
     } else {
       state.data.schedules.push(record);

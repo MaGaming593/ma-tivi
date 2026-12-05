@@ -93,9 +93,29 @@ class MaTiViHandler(http.server.SimpleHTTPRequestHandler):
     def handle_youtube(self, query_string: str):
         params = urllib.parse.parse_qs(query_string)
         cid = params.get("channelId", [""])[0].strip()
+        q = params.get("q", [""])[0].strip()
         if not re.match(r"^UC[0-9A-Za-z_-]{20,28}$", cid):
             self.send_json({"error": "Invalid channelId"}, status=400)
             return
+        if q and len(q) <= 100:
+            try:
+                su = "https://www.youtube.com/results?search_query=" + urllib.parse.quote(q)
+                req = urllib.request.Request(su, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+                with urllib.request.urlopen(req, timeout=8) as resp:
+                    page = resp.read(1500000).decode("utf-8", "ignore")
+                matches = re.findall(r'"videoRenderer":\{"videoId":"([0-9A-Za-z_-]{11})".*?"title":\{"runs":\[\{"text":"([^"]+)"\}\]', page)
+                videos, seen = [], set()
+                for vid, title in matches:
+                    if vid not in seen:
+                        seen.add(vid)
+                        videos.append({"videoId": vid, "title": html.unescape(title), "published": "", "watchUrl": f"https://www.youtube.com/watch?v={vid}"})
+                    if len(videos) >= 10:
+                        break
+                if videos:
+                    self.send_json({"channelId": cid, "videos": videos}, status=200)
+                    return
+            except Exception:
+                pass
         try:
             url = f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}"
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})

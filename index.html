@@ -154,14 +154,10 @@
         </div>
       </div>
 
-      <!-- Quick Channel Strip (Independent Typography — No Broadcaster Logos) -->
+      <!-- Quick Channel Strip -->
       <div class="channel-strip-box" aria-label="Chọn nhanh kênh truyền hình">
         <div class="channel-strip-label" data-i18n="quickChannelLabel">📺 Bấm chọn nhanh kênh để xem ngay tại Mỹ:</div>
         <div id="tv-channel-strip" class="channel-strip"></div>
-      </div>
-
-      <div class="sample-notice-box" data-i18n="sampleBanner">
-        <strong>Lưu ý dữ liệu mẫu:</strong> Các mục gắn nhãn <span class="badge badge-sample">DỮ LIỆU MẪU</span> chỉ dùng để chạy thử giao diện. Ma TiVi không tự bịa lịch phát sóng hay đường dẫn. Quản trị viên cập nhật lịch và link chính thức trong mục <strong>Quản trị</strong>.
       </div>
 
       <div id="tv-list" class="card-grid"></div>
@@ -171,13 +167,9 @@
     <section id="panel-football" class="tab-panel" role="tabpanel" hidden>
       <div class="section-header">
         <div>
-          <h2 data-i18n="footballHeading">Lịch Bóng Đá Việt Nam</h2>
-          <p class="section-desc" data-i18n="footballDesc">Theo dõi giờ thi đấu của bóng đá Việt Nam theo giờ tại Mỹ kèm giờ Việt Nam, đặt nhắc trước 15 hoặc 30 phút.</p>
+          <h2 data-i18n="footballHeading">Bóng Đá Trực Tiếp</h2>
+          <p class="section-desc" data-i18n="footballDesc">Bấm chọn kênh hoặc nguồn phát bóng đá trực tiếp bên dưới.</p>
         </div>
-      </div>
-
-      <div class="sample-notice-box" data-i18n="sampleBanner">
-        <strong>Lưu ý dữ liệu mẫu:</strong> Các mục gắn nhãn <span class="badge badge-sample">DỮ LIỆU MẪU</span> chỉ dùng để chạy thử giao diện. Ma TiVi không tự bịa lịch phát sóng hay đường dẫn. Quản trị viên cập nhật lịch và link chính thức trong mục <strong>Quản trị</strong>.
       </div>
 
       <div id="football-list" class="card-grid"></div>
@@ -307,7 +299,7 @@
         <!-- Admin Section 1: Schedules & Official Links -->
         <div id="admin-sec-schedules" class="admin-section">
           <form id="admin-schedule-form" class="panel-card form-card">
-            <h3 id="schedule-form-title" data-i18n="addScheduleTitle">Thêm / Sửa lịch phát sóng hoặc trận bóng đá</h3>
+            <h3 id="schedule-form-title" data-i18n="addScheduleTitle">Thêm / Sửa Kênh TV hoặc Bóng đá</h3>
             <input type="hidden" id="sch-id">
             <div class="form-grid">
               <div class="form-group">
@@ -318,40 +310,28 @@
                 </select>
               </div>
               <div class="form-group">
-                <label for="sch-channel" data-i18n="schChannelLabel">Tên kênh / Giải đấu *</label>
-                <input id="sch-channel" type="text" required placeholder="Ví dụ: Kênh Thời sự / V-League">
+                <label for="sch-channel" data-i18n="schChannelLabel">Tên kênh / Tên mục hiển thị *</label>
+                <input id="sch-channel" type="text" required placeholder="Ví dụ: VTV1 / Bóng Đá Trực Tiếp">
               </div>
               <div class="form-group full-width">
-                <label for="sch-title" data-i18n="schTitleLabel">Tên chương trình / Trận đấu *</label>
-                <input id="sch-title" type="text" required placeholder="Nhập tên chương trình hoặc hai đội thi đấu">
-              </div>
-              <div class="form-group">
-                <label for="sch-time-vn" data-i18n="schTimeVnLabel">Giờ chiếu theo Giờ Việt Nam (GMT+7) *</label>
-                <input id="sch-time-vn" type="datetime-local" required>
-              </div>
-              <div class="form-group">
-                <label for="sch-source-name" data-i18n="schSourceNameLabel">Tên nguồn chính thức *</label>
-                <input id="sch-source-name" type="text" required placeholder="Ví dụ: Trang web chính thức của đài">
+                <label for="sch-logo-url" data-i18n="schLogoUrlLabel">Link ảnh Logo kênh (tùy chọn)</label>
+                <input id="sch-logo-url" type="text" placeholder="assets/channels/vtv1.png hoặc https://...">
               </div>
               <div class="form-group full-width">
-                <label for="sch-source-url" data-i18n="schSourceUrlLabel">Link trang / ứng dụng nội địa (https://...)</label>
-                <input id="sch-source-url" type="url" placeholder="https://vtvgo.vn/... (Có thể bị khóa vùng ở Mỹ)">
+                <label for="sch-source-url" data-i18n="schSourceUrlLabel">🇻🇳 Link trang nội địa (https://...)</label>
+                <input id="sch-source-url" type="url" placeholder="https://vtvgo.vn/channel/vtv1">
               </div>
               <div class="form-group">
-                <label for="sch-us-url" data-i18n="schUsUrlLabel">🇺🇸 Link xem tại Mỹ / Link YouTube chính thức (Không chặn)</label>
+                <label for="sch-us-url" data-i18n="schUsUrlLabel">🇺🇸 Link xem tại Mỹ / Link YouTube (Không chặn)</label>
                 <input id="sch-us-url" type="url" placeholder="https://www.youtube.com/watch?v=... hoặc kênh @VTV4go">
               </div>
               <div class="form-group">
                 <label for="sch-yt-cid" data-i18n="schYtCidLabel">Mã kênh YouTube (UC... — tự tải 10 video mới nhất)</label>
                 <input id="sch-yt-cid" type="text" placeholder="Ví dụ: UCQ4JPrrur8XOuxNugXmc39g">
               </div>
-              <div class="form-group full-width checkbox-row">
-                <input id="sch-is-sample" type="checkbox">
-                <label for="sch-is-sample" data-i18n="schIsSampleLabel">Đánh dấu mục này là "DỮ LIỆU MẪU" (bỏ chọn khi nhập lịch thật)</label>
-              </div>
             </div>
             <div class="form-actions">
-              <button type="submit" class="btn btn-primary" data-i18n="saveSchedule">Lưu lịch</button>
+              <button type="submit" class="btn btn-primary" data-i18n="saveSchedule">Lưu kênh</button>
               <button type="button" id="btn-reset-schedule-form" class="btn btn-outline" data-i18n="clearForm">Làm mới ô nhập</button>
             </div>
           </form>
