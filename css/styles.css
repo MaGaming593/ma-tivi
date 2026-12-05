@@ -623,6 +623,54 @@ textarea {
   font-size: 0.76rem;
 }
 
+/* Quick Channel Strip (Inspired by dark TV channel bar, independent text badges) */
+.channel-strip-box {
+  background: #111827;
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  border: 2px solid #374151;
+}
+
+.channel-strip-label {
+  color: #FDE68A;
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.channel-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.channel-pill {
+  min-height: 46px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 2px solid #374151;
+  background: #1F2937;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+}
+
+.channel-pill:hover {
+  background: #374151;
+  border-color: #F59E0B;
+}
+
+.channel-pill.active {
+  background: #991B1B;
+  border-color: #FDE68A;
+  color: #FEF3C7;
+}
+
 /* Cards */
 .card-grid {
   display: grid;

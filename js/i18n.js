@@ -22,7 +22,8 @@ export const TRANSLATIONS = {
     navAdmin: 'Quản trị',
     tvHeading: 'Lịch Truyền Hình Việt Nam',
     tvDesc:
-      'Hiển thị giờ trên máy của bạn trước, kèm giờ Việt Nam. Bấm "Mở nguồn chính thức" để xem trực tiếp trên trang hoặc ứng dụng chính thức.',
+      'Bấm nhanh tên kênh trên thanh chọn kênh hoặc bấm "▶ Xem ngay trên Ma TiVi" để xem trực tiếp các chương trình mới nhất (tự động cập nhật mỗi ngày).',
+    quickChannelLabel: '📺 Bấm chọn nhanh kênh để xem ngay tại Mỹ:',
     footballHeading: 'Lịch Bóng Đá Việt Nam',
     footballDesc:
       'Theo dõi giờ thi đấu bóng đá theo giờ tại Mỹ kèm giờ Việt Nam. Bấm "Mở nguồn chính thức" để xem trực tiếp.',
@@ -188,9 +189,10 @@ export const TRANSLATIONS = {
     navNews: 'News',
     navCommunity: 'Community',
     navAdmin: 'Admin',
-    tvHeading: 'Vietnamese TV Schedule',
+    tvHeading: 'Vietnamese TV Channels & Schedule',
     tvDesc:
-      'Shows your local device time first alongside Vietnam time. Tap "Open Official Source" to watch directly on the official website or app.',
+      'Tap any channel on the quick bar or tap "▶ Watch Right Inside Ma TiVi" for the latest official broadcasts (auto-updated daily).',
+    quickChannelLabel: '📺 Quick-select a channel to watch in the US:',
     footballHeading: 'Vietnamese Soccer Schedule',
     footballDesc:
       'Follow soccer match kickoffs in your US local time plus Vietnam time. Tap "Open Official Source" to watch.',

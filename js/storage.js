@@ -1,4 +1,4 @@
-import { createInitialSampleData } from './sample-data.js';
+import { createInitialSampleData, getDefaultTvChannels } from './sample-data.js';
 
 const DATA_KEY = 'mativi_data_v1';
 const REMINDERS_KEY = 'mativi_reminders_v1';
@@ -38,12 +38,23 @@ const US_FALLBACK_DEFAULTS = {
 
 function enrichWithUsFallbacks(data) {
   if (!data || !Array.isArray(data.schedules)) return data;
+  const defaultChannels = getDefaultTvChannels();
+  const defaultMap = Object.fromEntries(defaultChannels.map((c) => [c.id, c]));
+
   for (const item of data.schedules) {
-    const def = US_FALLBACK_DEFAULTS[item.id];
+    const def = US_FALLBACK_DEFAULTS[item.id] || defaultMap[item.id];
     if (def) {
       if (!item.usFriendlyUrl) item.usFriendlyUrl = def.usFriendlyUrl;
       if (!item.youtubeChannelId) item.youtubeChannelId = def.youtubeChannelId;
-      if (def.channel && item.channel === 'Vietnam Today') item.channel = def.channel;
+      if (item.id === 'sample-tv-3' && item.channel === 'Vietnam Today') item.channel = 'VTV4';
+    }
+  }
+
+  // Ensure the full lineup of official VTV1..VTV9, Vietnam Today, VTV5 regional channels is present
+  const existingIds = new Set(data.schedules.map((s) => s.id));
+  for (const ch of defaultChannels) {
+    if (!existingIds.has(ch.id)) {
+      data.schedules.push(ch);
     }
   }
   return data;

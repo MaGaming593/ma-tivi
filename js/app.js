@@ -16,7 +16,8 @@ let state = {
   rssMode: 'sample', // 'sample' | 'live' | 'error'
   selectedNewsSource: 'all',
   deferredInstallPrompt: null,
-  speakingItemId: null
+  speakingItemId: null,
+  activeChannelId: null
 };
 
 /* ---------------- I18N HELPERS ---------------- */
@@ -214,6 +215,11 @@ async function openInAppPlayer(scheduleId) {
   const item = state.data.schedules.find((s) => s.id === scheduleId);
   if (!item) return;
 
+  state.activeChannelId = scheduleId;
+  document.querySelectorAll('.channel-pill').forEach((pill) => {
+    pill.classList.toggle('active', pill.dataset.watchInapp === scheduleId);
+  });
+
   stopSpeaking();
   const drawer = document.getElementById('player-drawer');
   const titleEl = document.getElementById('player-title');
@@ -282,6 +288,8 @@ function closeInAppPlayer() {
   const drawer = document.getElementById('player-drawer');
   const iframe = document.getElementById('youtube-iframe');
   if (iframe) iframe.src = 'about:blank';
+  state.activeChannelId = null;
+  document.querySelectorAll('.channel-pill.active').forEach((pill) => pill.classList.remove('active'));
   drawer?.classList.add('hidden');
 }
 
@@ -515,6 +523,22 @@ function renderSchedules() {
   );
   const tvItems = sorted.filter((s) => s.type === 'tv');
   const fbItems = sorted.filter((s) => s.type === 'football');
+
+  const stripEl = document.getElementById('tv-channel-strip');
+  if (stripEl) {
+    stripEl.innerHTML = tvItems
+      .map((item) => {
+        const watchable = canWatchInApp(item);
+        return watchable
+          ? `<button type="button" class="channel-pill ${state.activeChannelId === item.id ? 'active' : ''}" data-watch-inapp="${escapeHtml(item.id)}">
+               ${escapeHtml(item.channel)}
+             </button>`
+          : `<a href="${escapeHtml(item.officialUrl || '#')}" target="_blank" rel="noopener noreferrer" class="channel-pill" style="text-decoration:none;display:inline-flex;align-items:center;">
+               ${escapeHtml(item.channel)} ↗
+             </a>`;
+      })
+      .join('');
+  }
 
   const tvList = document.getElementById('tv-list');
   const fbList = document.getElementById('football-list');

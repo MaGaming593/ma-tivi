@@ -39,10 +39,18 @@
 ---
 
 ## 4. Nguồn dữ liệu đã cấu hình
-### Truyền hình (link chính thức, giờ chiếu mẫu do quản trị cập nhật)
-- **VTV1:** `https://vtvgo.vn/channel/vtv1`
-- **HTV Tổng Hợp:** `https://htv.vn/`
-- **Vietnam Today:** `https://vtvgo.vn/`
+### Truyền hình (thanh chọn nhanh 13 kênh + xem trực tiếp ngay trong app qua YouTube chính thức, tự cập nhật mỗi 5 phút)
+- **VTV1:** `vtvgo.vn/channel/vtv1` + YouTube `@vtv24` (`UCabsTV34JwALXKGMqHpvUiA`)
+- **VTV2:** `vtvgo.vn/channel/vtv2` + YouTube `@VTV2CLCS` (`UC5OQhNWkqk8AzVt7xtRhZrg`)
+- **VTV3:** `vtvgo.vn/channel/vtv3` + YouTube `@VTV3GIAITRI` (`UCl-Wf44-szOK5QjSmQ2KCug`)
+- **VTV4:** `vtvgo.vn/channel/vtv4` + YouTube `@VTV4go` (`UCQ4JPrrur8XOuxNugXmc39g`)
+- **Vietnam Today:** `vtvgo.vn/channel/vietnam-today` + YouTube `@vietnamtodayinternational` (`UCCRSc5ARkjJxX6nvefsX7Cg`)
+- **VTV5 / VTV5 Tây Nam Bộ / VTV5 Tây Nguyên:** `vtvgo.vn/channel/vtv5*` + YouTube `@vtv5official` (`UCUuGq7XRdeidC6KLopt3KiA`)
+- **VTV6 / Cần Thơ:** `vtvgo.vn/channel/vtv-can-tho` + YouTube `@vtv24`
+- **VTV7:** `vtvgo.vn/channel/vtv7` + YouTube `@VTV7tv` (`UC5r0xuk4DsjsYiCq8H7AlDg`)
+- **VTV8:** `vtvgo.vn/channel/vtv8` + YouTube `UCKSzIR-Eb4gol3Zj0kAjHNw`
+- **VTV9:** `vtvgo.vn/channel/vtv9` + YouTube `@VTV9entertainment` (`UCiV5RHk7iUTwnaxDuoSIeBw`)
+- **HTV Tổng Hợp:** `htv.vn` + YouTube `@HTVTinTuc` (`UCZYKmEA2iQOSbyKc6xj5Vfw`)
 
 ### Tin tức RSS (chỉ lấy tiêu đề, ngày đăng và link bài gốc qua `/api/rss`)
 - **Báo Tuổi Trẻ:** `https://tuoitre.vn/rss/tin-moi-nhat.rss`
