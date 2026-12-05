@@ -15,7 +15,8 @@ let state = {
   rssItems: [],
   rssMode: 'sample', // 'sample' | 'live' | 'error'
   selectedNewsSource: 'all',
-  deferredInstallPrompt: null
+  deferredInstallPrompt: null,
+  speakingItemId: null
 };
 
 /* ---------------- I18N HELPERS ---------------- */
@@ -175,6 +176,195 @@ function closeModal() {
   document.getElementById('modal-overlay').classList.add('hidden');
 }
 
+/* ---------------- IN-APP OFFICIAL YOUTUBE TV PLAYER ---------------- */
+function parseYouTubeEmbedUrl(rawUrl = '') {
+  if (!rawUrl) return null;
+  try {
+    const u = new URL(rawUrl);
+    const host = u.hostname.replace(/^www\./, '').toLowerCase();
+    if (host === 'youtu.be') {
+      const vid = u.pathname.slice(1).split('/')[0];
+      if (vid) return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?autoplay=1&rel=0`;
+    }
+    if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+      const v = u.searchParams.get('v');
+      if (v) return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v)}?autoplay=1&rel=0`;
+      const list = u.searchParams.get('list');
+      if (list && u.pathname.includes('playlist')) {
+        return `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}&autoplay=1&rel=0`;
+      }
+      const liveMatch = u.pathname.match(/^\/(live|embed|shorts)\/([0-9A-Za-z_-]{8,16})/);
+      if (liveMatch) {
+        return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(liveMatch[2])}?autoplay=1&rel=0`;
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function canWatchInApp(item) {
+  if (!item) return false;
+  if (item.youtubeChannelId && /^UC[0-9A-Za-z_-]{20,28}$/.test(item.youtubeChannelId)) return true;
+  return Boolean(parseYouTubeEmbedUrl(item.usFriendlyUrl) || parseYouTubeEmbedUrl(item.officialUrl));
+}
+
+async function openInAppPlayer(scheduleId) {
+  const item = state.data.schedules.find((s) => s.id === scheduleId);
+  if (!item) return;
+
+  stopSpeaking();
+  const drawer = document.getElementById('player-drawer');
+  const titleEl = document.getElementById('player-title');
+  const iframe = document.getElementById('youtube-iframe');
+  const extLink = document.getElementById('player-external-link');
+  const epWrap = document.getElementById('player-episodes');
+  const epList = document.getElementById('player-episode-list');
+  if (!drawer || !titleEl || !iframe) return;
+
+  drawer.classList.remove('hidden');
+  drawer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  const fallbackExt = item.usFriendlyUrl || item.officialUrl || 'https://www.youtube.com';
+  if (extLink) extLink.href = isSafeHttpUrl(fallbackExt) ? fallbackExt : 'https://www.youtube.com';
+
+  // Case 1: Direct YouTube video/live/playlist URL
+  const directEmbed = parseYouTubeEmbedUrl(item.usFriendlyUrl) || parseYouTubeEmbedUrl(item.officialUrl);
+  if (directEmbed && !item.youtubeChannelId) {
+    titleEl.textContent = `${item.channel} — ${item.title}`;
+    iframe.src = directEmbed;
+    epWrap?.classList.add('hidden');
+    return;
+  }
+
+  // Case 2: Official YouTube Channel ID -> load 10 newest official broadcasts
+  if (item.youtubeChannelId) {
+    titleEl.textContent = t('loadingPlayer');
+    try {
+      const resp = await fetch(`/api/youtube?channelId=${encodeURIComponent(item.youtubeChannelId)}`);
+      if (resp.ok) {
+        const payload = await resp.json();
+        const videos = Array.isArray(payload.videos) ? payload.videos : [];
+        if (videos.length > 0) {
+          const first = videos[0];
+          titleEl.textContent = `${item.channel}: ${first.title}`;
+          iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(first.videoId)}?autoplay=1&rel=0`;
+          if (extLink) extLink.href = first.watchUrl;
+
+          if (epWrap && epList) {
+            epWrap.classList.remove('hidden');
+            epList.innerHTML = videos
+              .map(
+                (v, idx) => `
+                  <button type="button" class="episode-btn ${idx === 0 ? 'active' : ''}" data-play-vid="${escapeHtml(v.videoId)}" data-play-title="${escapeHtml(item.channel + ': ' + v.title)}" data-play-url="${escapeHtml(v.watchUrl)}">
+                    ▶ ${escapeHtml(v.title)}
+                  </button>
+                `
+              )
+              .join('');
+          }
+          return;
+        }
+      }
+    } catch {
+      // Fallback to uploads playlist below
+    }
+    // Fallback if XML feed unreachable: official UU uploads playlist
+    const uuList = 'UU' + item.youtubeChannelId.slice(2);
+    titleEl.textContent = `${item.channel} — ${item.title}`;
+    iframe.src = `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(uuList)}&autoplay=1&rel=0`;
+    epWrap?.classList.add('hidden');
+  }
+}
+
+function closeInAppPlayer() {
+  const drawer = document.getElementById('player-drawer');
+  const iframe = document.getElementById('youtube-iframe');
+  if (iframe) iframe.src = 'about:blank';
+  drawer?.classList.add('hidden');
+}
+
+/* ---------------- VIETNAMESE VOICE NEWS READER (TTS) ---------------- */
+function stopSpeaking() {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  state.speakingItemId = null;
+  document.getElementById('btn-tts-stop')?.classList.add('hidden');
+  document.querySelectorAll('.news-item.speaking').forEach((el) => el.classList.remove('speaking'));
+}
+
+function pickVoiceForLang() {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  const targetPrefix = state.prefs.lang === 'vi' ? 'vi' : 'en';
+  return voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(targetPrefix)) || null;
+}
+
+function speakSequence(utteranceItems) {
+  if (!('speechSynthesis' in window)) {
+    showToast(t('ttsUnsupported'));
+    return;
+  }
+  stopSpeaking();
+  if (!utteranceItems.length) return;
+
+  document.getElementById('btn-tts-stop')?.classList.remove('hidden');
+  const voice = pickVoiceForLang();
+  let idx = 0;
+
+  const playNext = () => {
+    if (idx >= utteranceItems.length) {
+      stopSpeaking();
+      return;
+    }
+    const current = utteranceItems[idx++];
+    state.speakingItemId = current.id || null;
+    document.querySelectorAll('.news-item').forEach((el) => {
+      const match = current.id && el.dataset.newsId === current.id;
+      el.classList.toggle('speaking', Boolean(match));
+      if (match) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    const u = new SpeechSynthesisUtterance(current.text);
+    u.lang = state.prefs.lang === 'vi' ? 'vi-VN' : 'en-US';
+    if (voice) u.voice = voice;
+    u.rate = 0.95;
+    u.onend = playNext;
+    u.onerror = playNext;
+    window.speechSynthesis.speak(u);
+  };
+
+  playNext();
+}
+
+function getFilteredNewsItems() {
+  return state.selectedNewsSource === 'all'
+    ? state.rssItems
+    : state.rssItems.filter((i) => i.sourceName === state.selectedNewsSource);
+}
+
+function speakNewsBulletin() {
+  const items = getFilteredNewsItems().slice(0, 8);
+  const queue = [{ id: null, text: t('ttsBulletinIntro') }];
+  items.forEach((it, i) => {
+    const body = it.summary ? `${it.title}. ${it.summary}` : it.title;
+    queue.push({
+      id: it.id,
+      text: `${i + 1}. ${it.sourceName}: ${body}`
+    });
+  });
+  speakSequence(queue);
+}
+
+function speakSingleNews(newsId) {
+  const item = state.rssItems.find((i) => i.id === newsId);
+  if (!item) return;
+  const body = item.summary ? `${item.title}. ${item.summary}` : item.title;
+  speakSequence([{ id: item.id, text: `${item.sourceName}: ${body}` }]);
+}
+
 /* ---------------- US AVAILABILITY REPORTING ---------------- */
 async function reportUsStatus(scheduleId, status) {
   const item = state.data.schedules.find((s) => s.id === scheduleId);
@@ -234,6 +424,9 @@ function renderScheduleCard(item) {
   const userVote = state.userVotes[item.id];
 
   const hasOfficialUrl = isSafeHttpUrl(item.officialUrl);
+  const hasUsUrl = isSafeHttpUrl(item.usFriendlyUrl);
+  const watchableInApp = canWatchInApp(item);
+  const likelyBlockedInUs = blocked > works && hasOfficialUrl && (watchableInApp || hasUsUrl);
 
   return `
     <article class="card">
@@ -249,17 +442,41 @@ function renderScheduleCard(item) {
         <div class="time-secondary">🇻🇳 ${escapeHtml(t('vnTimePrefix'))} ${escapeHtml(vnStr)} ${dayShift}</div>
       </div>
 
-      <div>
+      <div class="source-actions-stack">
+        ${
+          watchableInApp
+            ? `<button type="button" class="btn btn-watch-inapp" data-watch-inapp="${escapeHtml(item.id)}">
+                 ${escapeHtml(t('watchInAppUs'))}
+               </button>`
+            : ''
+        }
+        ${
+          hasUsUrl && !watchableInApp
+            ? `<a href="${escapeHtml(item.usFriendlyUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-watch-inapp">
+                 ${escapeHtml(t('openUsSource'))}
+               </a>`
+            : ''
+        }
         ${
           hasOfficialUrl
-            ? `<a href="${escapeHtml(item.officialUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-official">
-                 ${escapeHtml(t('openOfficialSource'))}
+            ? `<a href="${escapeHtml(item.officialUrl)}" target="_blank" rel="noopener noreferrer" class="btn ${watchableInApp || hasUsUrl ? 'btn-outline btn-compact' : 'btn-official'}">
+                 ${escapeHtml(watchableInApp || hasUsUrl ? t('openVnDomesticSource') : t('openOfficialSource'))}
                </a>`
-            : `<button type="button" class="btn btn-official btn-sample-official" data-id="${escapeHtml(item.id)}">
-                 ${escapeHtml(t('openOfficialSource'))}
-               </button>`
+            : !watchableInApp && !hasUsUrl
+              ? `<button type="button" class="btn btn-official btn-sample-official" data-id="${escapeHtml(item.id)}">
+                   ${escapeHtml(t('openOfficialSource'))}
+                 </button>`
+              : ''
         }
-        <div class="clock-zone" style="margin-top:6px;">${escapeHtml(item.officialSourceName)}</div>
+        ${
+          hasUsUrl && watchableInApp
+            ? `<a href="${escapeHtml(item.usFriendlyUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-compact">
+                 ${escapeHtml(t('openUsSource'))}
+               </a>`
+            : ''
+        }
+        ${likelyBlockedInUs ? `<div class="clock-zone" style="color:#B45309;font-weight:700;">${escapeHtml(t('mayBlockInUsNote'))}</div>` : ''}
+        <div class="clock-zone">${escapeHtml(item.officialSourceName)}</div>
       </div>
 
       <div class="status-box">
@@ -330,6 +547,7 @@ async function loadRssNews() {
             id: `${src.id}-${it.link}`,
             sourceName: src.name,
             title: it.title,
+            summary: it.summary || '',
             link: it.link,
             termsUrl: src.termsUrl || '',
             pubDate: it.pubDate || '',
@@ -390,7 +608,7 @@ function renderNews() {
       const dateText = item.pubDate ? formatDateTime(item.pubDate, userTz) : '';
 
       return `
-        <article class="news-item">
+        <article class="news-item ${state.speakingItemId === item.id ? 'speaking' : ''}" data-news-id="${escapeHtml(item.id)}">
           <div class="news-meta">
             <span class="badge badge-channel">${escapeHtml(item.sourceName)}</span>
             ${item.isSample ? `<span class="badge badge-sample">${escapeHtml(t('sampleBadge'))}</span>` : ''}
@@ -403,7 +621,11 @@ function renderNews() {
                 : `<span>${escapeHtml(item.title)}</span>`
             }
           </h3>
+          ${item.summary ? `<p class="news-summary">${escapeHtml(item.summary)}</p>` : ''}
           <div class="news-meta">
+            <button type="button" class="btn btn-outline btn-compact" data-speak-news="${escapeHtml(item.id)}">
+              ${escapeHtml(t('listenOne'))}
+            </button>
             ${
               hasLink
                 ? `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t('readOriginalArticle'))}</a>`
@@ -730,6 +952,29 @@ function bindEvents() {
       return;
     }
 
+    if (btn.dataset.watchInapp) {
+      openInAppPlayer(btn.dataset.watchInapp);
+      return;
+    }
+
+    if (btn.dataset.playVid) {
+      const iframe = document.getElementById('youtube-iframe');
+      const titleEl = document.getElementById('player-title');
+      const extLink = document.getElementById('player-external-link');
+      if (iframe) {
+        iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(btn.dataset.playVid)}?autoplay=1&rel=0`;
+      }
+      if (titleEl && btn.dataset.playTitle) titleEl.textContent = btn.dataset.playTitle;
+      if (extLink && isSafeHttpUrl(btn.dataset.playUrl)) extLink.href = btn.dataset.playUrl;
+      document.querySelectorAll('.episode-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      return;
+    }
+
+    if (btn.dataset.speakNews) {
+      speakSingleNews(btn.dataset.speakNews);
+      return;
+    }
+
     if (btn.dataset.report) {
       reportUsStatus(btn.dataset.report, btn.dataset.status);
       return;
@@ -757,6 +1002,8 @@ function bindEvents() {
         document.getElementById('sch-time-vn').value = toVnDatetimeLocalValue(item.startTimeIso);
         document.getElementById('sch-source-name').value = item.officialSourceName;
         document.getElementById('sch-source-url').value = item.officialUrl || '';
+        document.getElementById('sch-us-url').value = item.usFriendlyUrl || '';
+        document.getElementById('sch-yt-cid').value = item.youtubeChannelId || '';
         document.getElementById('sch-is-sample').checked = Boolean(item.isSample);
         document.getElementById('admin-schedule-form').scrollIntoView({ behavior: 'smooth' });
       }
@@ -804,6 +1051,11 @@ function bindEvents() {
       return;
     }
   });
+
+  // Player & TTS top controls
+  document.getElementById('btn-close-player')?.addEventListener('click', closeInAppPlayer);
+  document.getElementById('btn-tts-bulletin')?.addEventListener('click', speakNewsBulletin);
+  document.getElementById('btn-tts-stop')?.addEventListener('click', stopSpeaking);
 
   // Refresh RSS
   document.getElementById('btn-refresh-rss')?.addEventListener('click', () => {
@@ -906,6 +1158,8 @@ function bindEvents() {
       startTimeIso: vnDatetimeLocalToIso(document.getElementById('sch-time-vn').value),
       officialSourceName: document.getElementById('sch-source-name').value.trim(),
       officialUrl: document.getElementById('sch-source-url').value.trim(),
+      usFriendlyUrl: document.getElementById('sch-us-url').value.trim(),
+      youtubeChannelId: document.getElementById('sch-yt-cid').value.trim(),
       isSample: document.getElementById('sch-is-sample').checked,
       reports: { works: 0, blocked: 0, lastReportedAt: null }
     };

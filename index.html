@@ -117,6 +117,34 @@
 
   <!-- Main Content -->
   <main id="main-content" class="container main-content">
+    <!-- IN-APP OFFICIAL YOUTUBE TV PLAYER (Hidden until user clicks Play) -->
+    <section id="player-drawer" class="player-drawer hidden" aria-label="Màn hình xem trực tiếp">
+      <div class="player-header">
+        <div>
+          <span class="badge badge-ok" data-i18n="playerUsBadge">🇺🇸 Xem trực tiếp hợp pháp tại Mỹ</span>
+          <h2 id="player-title" class="player-title">Đang mở kênh...</h2>
+        </div>
+        <div class="player-header-actions">
+          <a id="player-external-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-compact" data-i18n="openOnYoutube">Mở trên YouTube ↗</a>
+          <button id="btn-close-player" type="button" class="btn btn-danger-outline btn-compact" data-i18n="closePlayer">✕ Đóng Tivi</button>
+        </div>
+      </div>
+      <div class="video-frame-wrap">
+        <iframe
+          id="youtube-iframe"
+          title="Ma TiVi Official YouTube Player"
+          src="about:blank"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+        ></iframe>
+      </div>
+      <div id="player-episodes" class="player-episodes hidden">
+        <p class="episodes-label" data-i18n="recentBroadcastsLabel">📺 Chọn chương trình / bản tin mới nhất từ kênh chính thức:</p>
+        <div id="player-episode-list" class="episode-list"></div>
+      </div>
+    </section>
+
     <!-- TAB 1: TV SCHEDULE -->
     <section id="panel-tv" class="tab-panel active" role="tabpanel">
       <div class="section-header">
@@ -154,12 +182,22 @@
       <div class="section-header">
         <div>
           <h2 data-i18n="newsHeading">Tin Tức Việt Nam (Qua RSS)</h2>
-          <p class="section-desc" data-i18n="newsDesc">Chỉ hiển thị tiêu đề và đường dẫn gốc từ RSS công khai của từng báo, tôn trọng bản quyền và điều khoản sử dụng của báo.</p>
+          <p class="section-desc" data-i18n="newsDesc">Hiển thị tiêu đề, tóm tắt ngắn từ RSS công khai và đọc điểm tin bằng giọng nói cho người lớn tuổi. Bấm tiêu đề để đọc bài gốc trên báo.</p>
         </div>
-        <button id="btn-refresh-rss" type="button" class="btn btn-secondary">
-          <span aria-hidden="true">🔄</span>
-          <span data-i18n="refreshNews">Tải lại tin RSS</span>
-        </button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btn-tts-bulletin" type="button" class="btn btn-primary">
+            <span aria-hidden="true">🔊</span>
+            <span id="tts-bulletin-label" data-i18n="listenBulletin">Nghe đọc điểm tin</span>
+          </button>
+          <button id="btn-tts-stop" type="button" class="btn btn-danger-outline hidden">
+            <span aria-hidden="true">⏹</span>
+            <span data-i18n="stopReading">Dừng đọc</span>
+          </button>
+          <button id="btn-refresh-rss" type="button" class="btn btn-secondary">
+            <span aria-hidden="true">🔄</span>
+            <span data-i18n="refreshNews">Tải lại tin RSS</span>
+          </button>
+        </div>
       </div>
 
       <div id="news-status" class="info-banner hidden"></div>
@@ -290,8 +328,16 @@
                 <input id="sch-source-name" type="text" required placeholder="Ví dụ: Trang web chính thức của đài">
               </div>
               <div class="form-group full-width">
-                <label for="sch-source-url" data-i18n="schSourceUrlLabel">Link trang / ứng dụng chính thức (https://...)</label>
-                <input id="sch-source-url" type="url" placeholder="https://... (Để trống nếu chỉ là dữ liệu mẫu)">
+                <label for="sch-source-url" data-i18n="schSourceUrlLabel">Link trang / ứng dụng nội địa (https://...)</label>
+                <input id="sch-source-url" type="url" placeholder="https://vtvgo.vn/... (Có thể bị khóa vùng ở Mỹ)">
+              </div>
+              <div class="form-group">
+                <label for="sch-us-url" data-i18n="schUsUrlLabel">🇺🇸 Link xem tại Mỹ / Link YouTube chính thức (Không chặn)</label>
+                <input id="sch-us-url" type="url" placeholder="https://www.youtube.com/watch?v=... hoặc kênh @VTV4go">
+              </div>
+              <div class="form-group">
+                <label for="sch-yt-cid" data-i18n="schYtCidLabel">Mã kênh YouTube (UC... — tự tải 10 video mới nhất)</label>
+                <input id="sch-yt-cid" type="text" placeholder="Ví dụ: UCQ4JPrrur8XOuxNugXmc39g">
               </div>
               <div class="form-group full-width checkbox-row">
                 <input id="sch-is-sample" type="checkbox">

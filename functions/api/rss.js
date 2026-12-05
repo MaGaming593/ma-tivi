@@ -54,8 +54,10 @@ export async function onRequestGet(context) {
       const title = extractTag(block, 'title');
       const link = extractTag(block, 'link');
       const pubDate = extractTag(block, 'pubDate');
+      const desc = extractTag(block, 'description');
+      const summary = desc.length > 260 ? desc.slice(0, 260).replace(/\s+\S*$/, '') + '…' : desc;
       if (title && link) {
-        items.push({ title, link, pubDate });
+        items.push({ title, summary, link, pubDate });
       }
     }
 

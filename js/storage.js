@@ -12,6 +12,43 @@ const PREFS_KEY = 'mativi_prefs_v1';
  * - Falls back cleanly to localStorage when running locally or before KV is bound.
  * - Reminders, user preferences, and vote deduplication always stay private on the user's device.
  */
+const US_FALLBACK_DEFAULTS = {
+  'sample-tv-1': {
+    usFriendlyUrl: 'https://www.youtube.com/@vtv24',
+    youtubeChannelId: 'UCabsTV34JwALXKGMqHpvUiA'
+  },
+  'sample-tv-2': {
+    usFriendlyUrl: 'https://www.youtube.com/@HTVTinTuc',
+    youtubeChannelId: 'UCZYKmEA2iQOSbyKc6xj5Vfw'
+  },
+  'sample-tv-3': {
+    channel: 'VTV4 Kiều Bào',
+    usFriendlyUrl: 'https://www.youtube.com/@VTV4go',
+    youtubeChannelId: 'UCQ4JPrrur8XOuxNugXmc39g'
+  },
+  'sample-fb-1': {
+    usFriendlyUrl: 'https://www.youtube.com/c/VFFChannel',
+    youtubeChannelId: 'UCndcERoL9eG-XNljgUk1Gag'
+  },
+  'sample-fb-2': {
+    usFriendlyUrl: 'https://www.youtube.com/c/VFFChannel',
+    youtubeChannelId: 'UCndcERoL9eG-XNljgUk1Gag'
+  }
+};
+
+function enrichWithUsFallbacks(data) {
+  if (!data || !Array.isArray(data.schedules)) return data;
+  for (const item of data.schedules) {
+    const def = US_FALLBACK_DEFAULTS[item.id];
+    if (def) {
+      if (!item.usFriendlyUrl) item.usFriendlyUrl = def.usFriendlyUrl;
+      if (!item.youtubeChannelId) item.youtubeChannelId = def.youtubeChannelId;
+      if (def.channel && item.channel === 'Vietnam Today') item.channel = def.channel;
+    }
+  }
+  return data;
+}
+
 export const Storage = {
   kvEnabled: false,
   adminPin: '',
@@ -108,7 +145,7 @@ export const Storage = {
         this.saveLocalData(parsed);
         localStorage.setItem('mativi_migrated_official_v2', '1');
       }
-      return parsed;
+      return enrichWithUsFallbacks(parsed);
     } catch {
       const initial = createInitialSampleData();
       this.saveLocalData(initial);
@@ -162,8 +199,9 @@ export const Storage = {
       const payload = await resp.json();
       this.kvEnabled = Boolean(payload.kvEnabled);
       if (payload.kvEnabled && payload.data) {
-        this.saveLocalData(payload.data);
-        return { kvEnabled: true, data: payload.data };
+        const enriched = enrichWithUsFallbacks(payload.data);
+        this.saveLocalData(enriched);
+        return { kvEnabled: true, data: enriched };
       }
       return { kvEnabled: this.kvEnabled, data: null };
     } catch {
@@ -202,8 +240,9 @@ export const Storage = {
       if (!resp.ok) return null;
       const payload = await resp.json();
       if (payload.data) {
-        this.saveLocalData(payload.data);
-        return payload.data;
+        const enriched = enrichWithUsFallbacks(payload.data);
+        this.saveLocalData(enriched);
+        return enriched;
       }
       // First time KV is empty: seed KV with current local data so US users see it immediately
       const local = this.loadData();

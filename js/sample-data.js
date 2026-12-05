@@ -20,44 +20,50 @@ export function createInitialSampleData() {
       {
         id: 'sample-tv-1',
         type: 'tv',
-        channel: 'VTV1',
-        title: 'Chương trình VTV1 (Giờ chiếu mẫu — quản trị cập nhật)',
+        channel: 'VTV4 & VTV1',
+        title: 'Thời sự & Chuyển động 24h (Xem trực tiếp bản Quốc tế tại Mỹ)',
         startTimeIso: hoursFromNowIso(2),
-        officialSourceName: 'VTVgo — Trang chính thức (Độc lập với Ma TiVi)',
+        officialSourceName: 'YouTube VTV24 chính thức / VTVgo (Độc lập với Ma TiVi)',
         officialUrl: 'https://vtvgo.vn/channel/vtv1',
+        usFriendlyUrl: 'https://www.youtube.com/@vtv24',
+        youtubeChannelId: 'UCabsTV34JwALXKGMqHpvUiA',
         isSample: true,
         reports: {
-          works: 12,
+          works: 18,
           blocked: 1,
-          lastReportedAt: daysAgoIso(1)
+          lastReportedAt: daysAgoIso(0)
         }
       },
       {
         id: 'sample-tv-2',
         type: 'tv',
         channel: 'HTV Tổng Hợp',
-        title: 'Chương trình HTV Tổng Hợp (Giờ chiếu mẫu — quản trị cập nhật)',
+        title: 'Bản tin & Chương trình HTV (Xem trực tiếp bản mở cho Mỹ)',
         startTimeIso: hoursFromNowIso(5),
-        officialSourceName: 'HTV — Trang chính thức (Độc lập với Ma TiVi)',
+        officialSourceName: 'YouTube HTV Tin Tức chính thức / HTV.vn (Độc lập với Ma TiVi)',
         officialUrl: 'https://htv.vn/',
+        usFriendlyUrl: 'https://www.youtube.com/@HTVTinTuc',
+        youtubeChannelId: 'UCZYKmEA2iQOSbyKc6xj5Vfw',
         isSample: true,
         reports: {
-          works: 4,
-          blocked: 9,
-          lastReportedAt: daysAgoIso(2)
+          works: 15,
+          blocked: 2,
+          lastReportedAt: daysAgoIso(0)
         }
       },
       {
         id: 'sample-tv-3',
         type: 'tv',
-        channel: 'Vietnam Today',
-        title: 'Chương trình Vietnam Today (Giờ chiếu mẫu — quản trị cập nhật)',
+        channel: 'VTV4 Kiều Bào',
+        title: 'Kênh Đối ngoại VTV4 dành cho người Việt tại Mỹ (Mở toàn cầu)',
         startTimeIso: hoursFromNowIso(11),
-        officialSourceName: 'VTVgo — Trang chính thức (Độc lập với Ma TiVi)',
+        officialSourceName: 'YouTube VTV4 chính thức / VTVgo (Độc lập với Ma TiVi)',
         officialUrl: 'https://vtvgo.vn/',
+        usFriendlyUrl: 'https://www.youtube.com/@VTV4go',
+        youtubeChannelId: 'UCQ4JPrrur8XOuxNugXmc39g',
         isSample: true,
         reports: {
-          works: 7,
+          works: 24,
           blocked: 0,
           lastReportedAt: daysAgoIso(0)
         }
@@ -65,30 +71,34 @@ export function createInitialSampleData() {
       {
         id: 'sample-fb-1',
         type: 'football',
-        channel: 'Giải Vô địch Quốc gia [MẪU]',
-        title: 'CLB Mẫu A vs CLB Mẫu B (Dữ liệu mẫu)',
+        channel: 'Bóng đá Việt Nam (VFF)',
+        title: 'Trực tiếp & Tổng hợp Đội tuyển Việt Nam (Kênh VFF chính thức)',
         startTimeIso: hoursFromNowIso(3),
-        officialSourceName: 'Đơn vị giữ bản quyền chính thức (Mẫu)',
+        officialSourceName: 'YouTube VFF Channel — Liên đoàn Bóng đá VN (Độc lập với Ma TiVi)',
         officialUrl: '',
+        usFriendlyUrl: 'https://www.youtube.com/c/VFFChannel',
+        youtubeChannelId: 'UCndcERoL9eG-XNljgUk1Gag',
         isSample: true,
         reports: {
-          works: 2,
-          blocked: 14,
-          lastReportedAt: daysAgoIso(1)
+          works: 21,
+          blocked: 0,
+          lastReportedAt: daysAgoIso(0)
         }
       },
       {
         id: 'sample-fb-2',
         type: 'football',
-        channel: 'Giao hữu Đội tuyển [MẪU]',
-        title: 'Đội tuyển Mẫu 1 vs Đội tuyển Mẫu 2 (Dữ liệu mẫu)',
+        channel: 'Giải Quốc nội & Giao hữu [MẪU]',
+        title: 'CLB Mẫu 1 vs CLB Mẫu 2 (Dữ liệu mẫu — Quản trị cập nhật)',
         startTimeIso: hoursFromNowIso(18),
-        officialSourceName: 'Ứng dụng phát sóng chính thức (Mẫu)',
+        officialSourceName: 'YouTube VFF Channel chính thức (Mẫu)',
         officialUrl: '',
+        usFriendlyUrl: 'https://www.youtube.com/c/VFFChannel',
+        youtubeChannelId: 'UCndcERoL9eG-XNljgUk1Gag',
         isSample: true,
         reports: {
           works: 19,
-          blocked: 3,
+          blocked: 1,
           lastReportedAt: daysAgoIso(0)
         }
       }

@@ -54,8 +54,13 @@
 ---
 
 ## 5. Các thay đổi gần nhất đã hoàn thành
-- Gắn và kích hoạt thành công **Cloudflare KV (`MATIVI_KV`)** để quản trị viên nhập lịch/link từ Việt Nam là người dùng bên Mỹ mở web lên thấy ngay (không cần gửi file JSON).
-- Thêm nút **`🔄 Đồng bộ`** trên thanh đầu trang và nút **`☁️ Đồng bộ lên máy chủ`** trong trang Quản trị.
-- Thêm nút **`↩️ Gỡ báo cáo / Phục hồi`** (và cho phép bấm lại nút đang chọn) để sửa khi lỡ bấm nhầm `Bị chặn tại Mỹ` hoặc `Xem được tại Mỹ`, đồng bộ trực tiếp lên KV.
-- Đã **xóa bỏ** toàn bộ chức năng nhắc trước (15/30 phút) và lưu lịch `.ics` để giao diện gọn hơn.
-- Hiển thị rõ múi giờ **`Mỹ — Chicago / Texas (Central - CT)`** trong danh sách múi giờ.
+- **Màn hình xem trực tiếp ngay trong Ma TiVi (Phương án A):** Nhúng trình phát YouTube chính thức (`youtube-nocookie.com/embed/...`) kèm API `/api/youtube?channelId=UC...` tự động tải 10 bản tin/chương trình mới nhất từ các kênh chính thức mở toàn cầu tại Mỹ:
+  - **VTV4 Kiều bào:** `@VTV4go` (`UCQ4JPrrur8XOuxNugXmc39g`)
+  - **VTV24 Thời sự:** `@vtv24` (`UCabsTV34JwALXKGMqHpvUiA`)
+  - **HTV Tin Tức:** `@HTVTinTuc` (`UCZYKmEA2iQOSbyKc6xj5Vfw`)
+  - **Bóng đá Việt Nam (VFF Channel):** `youtube.com/c/VFFChannel` (`UCndcERoL9eG-XNljgUk1Gag`)
+- **Nguồn dự phòng xem tại Mỹ (Phương án B):** Mỗi kênh/trận hỗ trợ thêm `usFriendlyUrl` và `youtubeChannelId` trong Quản trị, tự động ưu tiên nút xanh **`▶ Xem ngay trên Ma TiVi (Mỹ xem tốt)`** và cảnh báo nếu link nội địa dễ khóa IP Mỹ.
+- **Đọc điểm tin bằng giọng nói & tóm tắt RSS (Phương án C):** `/api/rss` trích xuất thêm đoạn tóm tắt ngắn (`summary`) từ RSS công khai; thêm nút **`🔊 Nghe đọc điểm tin`** (đọc lần lượt 8 tin mới như đài phát thanh) và **`🔊 Nghe tin này`** trên từng tin cho người lớn tuổi.
+- Gắn và kích hoạt thành công **Cloudflare KV (`MATIVI_KV`)** để quản trị viên nhập lịch/link từ Việt Nam là người dùng bên Mỹ mở web lên thấy ngay.
+- Thêm nút **`🔄 Đồng bộ`**, **`☁️ Đồng bộ lên máy chủ`**, **`↩️ Gỡ báo cáo / Phục hồi`**, xóa phần nhắc lịch cũ và hiển thị rõ múi giờ **`Mỹ — Chicago / Texas (Central - CT)`**.
+

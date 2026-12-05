@@ -1,12 +1,13 @@
 /**
  * Cloudflare Worker entrypoint for Ma TiVi (*.workers.dev)
- * - /api/rss?url=...         : Public RSS proxy (headlines, original links, pubDate only)
- * - /api/data                : Public read of shared schedules, RSS sources, approved community events
- * - /api/report              : Public anonymous US availability report ("works" / "blocked")
- * - /api/community/submit    : Public community event submission (always forced to "pending")
- * - /api/admin/verify        : Verify Admin PIN (uses env.ADMIN_PIN or default "1234")
- * - /api/admin/data          : Admin read (GET) & write (PUT) of full shared dataset in Cloudflare KV
- * - Everything else          : Static PWA assets via env.ASSETS
+ * - /api/rss?url=...             : Public RSS proxy (headline, short RSS summary, original link, pubDate)
+ * - /api/youtube?channelId=UC... : Official YouTube public Atom feed (latest broadcasts for in-app embed)
+ * - /api/data                    : Public read of shared schedules, RSS sources, approved community events
+ * - /api/report                  : Public anonymous US availability report ("works" / "blocked" / "clear")
+ * - /api/community/submit        : Public community event submission (always forced to "pending")
+ * - /api/admin/verify            : Verify Admin PIN (uses env.ADMIN_PIN or default "1234")
+ * - /api/admin/data              : Admin read (GET) & write (PUT) of full shared dataset in Cloudflare KV
+ * - Everything else              : Static PWA assets via env.ASSETS
  */
 
 const KV_KEY = 'mativi_shared_v1';
@@ -31,26 +32,35 @@ function isAuthorizedAdmin(request, env) {
   return provided.length > 0 && provided === getExpectedAdminPin(env);
 }
 
-/* ---------------- RSS PROXY ---------------- */
+/* ---------------- XML / RSS HELPERS ---------------- */
 function decodeXmlEntities(str = '') {
   return str
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&nbsp;/gi, ' ')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
-    .replace(/&#x27;/gi, "'");
+    .replace(/&#x27;/gi, "'")
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(Number(dec)));
 }
 
 function extractTag(block, tag) {
   const regex = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i');
   const match = block.match(regex);
   if (!match) return '';
-  const cleaned = match[1]
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/<[^>]+>/g, '')
+  const decoded = decodeXmlEntities(match[1]);
+  return decoded
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
-  return decodeXmlEntities(cleaned);
+}
+
+function truncateSummary(text = '', maxLen = 260) {
+  if (!text) return '';
+  if (text.length <= maxLen) return text;
+  return text.slice(0, maxLen).replace(/\s+\S*$/, '') + '…';
 }
 
 async function handleRssRequest(request) {
@@ -102,14 +112,55 @@ async function handleRssRequest(request) {
       const title = extractTag(block, 'title');
       const link = extractTag(block, 'link');
       const pubDate = extractTag(block, 'pubDate');
+      const summary = truncateSummary(extractTag(block, 'description'));
       if (title && link) {
-        items.push({ title, link, pubDate });
+        items.push({ title, summary, link, pubDate });
       }
     }
 
     return jsonResponse({ items }, 200, { 'Cache-Control': 'public, max-age=300' });
   } catch {
     return jsonResponse({ error: 'Failed to fetch RSS' }, 502);
+  }
+}
+
+/* ---------------- OFFICIAL YOUTUBE PUBLIC ATOM FEED ---------------- */
+async function handleYouTubeFeed(request) {
+  const reqUrl = new URL(request.url);
+  const channelId = (reqUrl.searchParams.get('channelId') || '').trim();
+  if (!/^UC[0-9A-Za-z_-]{20,28}$/.test(channelId)) {
+    return jsonResponse({ error: 'Invalid YouTube channelId' }, 400);
+  }
+
+  const feedUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`;
+  try {
+    const upstream = await fetch(feedUrl, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MaTiVi/1.0)' },
+      cf: { cacheTtl: 300, cacheEverything: true }
+    });
+    if (!upstream.ok) {
+      return jsonResponse({ error: `YouTube feed HTTP ${upstream.status}` }, 502);
+    }
+    const xml = await upstream.text();
+    const entries = xml.match(/<entry\b[\s\S]*?<\/entry>/gi) || [];
+    const videos = [];
+
+    for (const entry of entries.slice(0, 10)) {
+      const videoId = extractTag(entry, 'yt:videoId');
+      const title = extractTag(entry, 'title');
+      const published = extractTag(entry, 'published');
+      if (videoId && title) {
+        videos.push({
+          videoId,
+          title,
+          published,
+          watchUrl: `https://www.youtube.com/watch?v=${videoId}`
+        });
+      }
+    }
+    return jsonResponse({ channelId, videos }, 200, { 'Cache-Control': 'public, max-age=300' });
+  } catch {
+    return jsonResponse({ error: 'Failed to fetch YouTube feed' }, 502);
   }
 }
 
@@ -128,7 +179,6 @@ async function handlePublicGetData(env) {
   if (!data) {
     return jsonResponse({ kvEnabled: true, empty: true, data: null }, 200);
   }
-  // Never expose pending community events publicly
   const publicData = {
     ...data,
     communityEvents: (data.communityEvents || []).filter((e) => e.status === 'approved')
@@ -191,7 +241,7 @@ async function handleCommunitySubmit(request, env) {
     organizer: String(body.organizer || '').trim().slice(0, 120),
     description: String(body.description || '').trim().slice(0, 800),
     link: String(body.link || '').trim().slice(0, 300),
-    status: 'pending', // ALWAYS pending moderation
+    status: 'pending',
     isSample: false,
     createdAt: new Date().toISOString()
   };
@@ -240,6 +290,9 @@ export default {
 
     if (url.pathname === '/api/rss' && request.method === 'GET') {
       return handleRssRequest(request);
+    }
+    if (url.pathname === '/api/youtube' && request.method === 'GET') {
+      return handleYouTubeFeed(request);
     }
     if (url.pathname === '/api/data' && request.method === 'GET') {
       return handlePublicGetData(env);
