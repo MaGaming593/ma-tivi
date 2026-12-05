@@ -30,6 +30,10 @@
       </div>
 
       <div class="header-controls">
+        <button id="btn-sync" type="button" class="btn btn-outline btn-compact" aria-label="Đồng bộ dữ liệu">
+          <span aria-hidden="true">🔄</span>
+          <span data-i18n="syncBtn">Đồng bộ</span>
+        </button>
         <button id="btn-font-size" type="button" class="btn btn-outline btn-compact" aria-label="Đổi cỡ chữ">
           <span aria-hidden="true">A+</span>
           <span id="font-size-label" data-i18n="fontSizeNormal">Chữ: Vừa</span>
@@ -75,8 +79,8 @@
         <label for="tz-select" class="tz-label" data-i18n="tzDisplayLabel">Xem theo múi giờ:</label>
         <select id="tz-select" class="select-input">
           <option value="local" data-i18n="tzOptionLocal">Múi giờ trên máy (Mặc định)</option>
+          <option value="America/Chicago">Mỹ — Chicago / Texas (Central - CT)</option>
           <option value="America/Los_Angeles">Mỹ — Cali / Pacific (PT)</option>
-          <option value="America/Chicago">Mỹ — Texas / Central (CT)</option>
           <option value="America/New_York">Mỹ — New York / Eastern (ET)</option>
           <option value="America/Denver">Mỹ — Denver / Mountain (MT)</option>
           <option value="Asia/Ho_Chi_Minh">Việt Nam (ICT / GMT+7)</option>
@@ -84,14 +88,6 @@
       </div>
     </div>
   </section>
-
-  <!-- Active Reminder Alert Banner (shown when a reminder fires) -->
-  <div id="reminder-banner" class="reminder-banner hidden" role="alert" aria-live="assertive">
-    <div class="container reminder-banner-inner">
-      <div id="reminder-banner-text"></div>
-      <button id="btn-dismiss-reminder" type="button" class="btn btn-outline btn-compact" data-i18n="close">Đóng</button>
-    </div>
-  </div>
 
   <!-- Main Navigation -->
   <nav class="main-nav" aria-label="Điều hướng chính">
@@ -128,7 +124,6 @@
           <h2 data-i18n="tvHeading">Lịch Truyền Hình Việt Nam</h2>
           <p class="section-desc" data-i18n="tvDesc">Hiển thị giờ trên máy của bạn trước, kèm giờ Việt Nam. Bấm "Mở nguồn chính thức" để xem trực tiếp trên trang hoặc ứng dụng chính thức.</p>
         </div>
-        <div class="reminder-summary-box" id="tv-reminders-count"></div>
       </div>
 
       <div class="sample-notice-box" data-i18n="sampleBanner">
@@ -259,7 +254,10 @@
             <button type="button" class="btn btn-outline admin-subtab" data-admin-section="rss" data-i18n="adminTabRss">📰 Nguồn RSS</button>
             <button type="button" class="btn btn-outline admin-subtab" data-admin-section="backup" data-i18n="adminTabBackup">💾 Sao lưu JSON</button>
           </div>
-          <button id="btn-admin-logout" type="button" class="btn btn-outline btn-compact" data-i18n="lockAdmin">Khóa lại</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btn-admin-push-sync" type="button" class="btn btn-primary btn-compact" data-i18n="adminPushSync">☁️ Đồng bộ lên máy chủ</button>
+            <button id="btn-admin-logout" type="button" class="btn btn-outline btn-compact" data-i18n="lockAdmin">Khóa lại</button>
+          </div>
         </div>
 
         <!-- Admin Section 1: Schedules & Official Links -->

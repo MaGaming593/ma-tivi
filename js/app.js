@@ -7,7 +7,6 @@ const VN_TZ = 'Asia/Ho_Chi_Minh';
 
 let state = {
   data: Storage.loadData(),
-  reminders: Storage.loadReminders(), // { [scheduleId]: { minutesBefore: 15|30, fired: false } }
   userVotes: Storage.loadUserVotes(), // { [scheduleId]: 'works'|'blocked' }
   prefs: Storage.loadPrefs(),
   activeTab: 'tv',
@@ -176,114 +175,6 @@ function closeModal() {
   document.getElementById('modal-overlay').classList.add('hidden');
 }
 
-/* ---------------- ICS CALENDAR EXPORT (FOR RELIABLE PHONE REMINDERS) ---------------- */
-function downloadIcsFile(item, minutesBefore = 15) {
-  const start = new Date(item.startTimeIso);
-  const end = new Date(start.getTime() + 90 * 60 * 1000);
-  const fmt = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
-  const safeTitle = (item.title || 'Ma TiVi').replace(/[\r\n,;]/g, ' ');
-  const desc = `${item.channel} — ${item.officialSourceName}${item.officialUrl ? ' (' + item.officialUrl + ')' : ''}`.replace(/[\r\n]/g, ' ');
-
-  const ics = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//Ma TiVi//PWA//VI',
-    'BEGIN:VEVENT',
-    `UID:${item.id}@mativi.local`,
-    `DTSTAMP:${fmt(new Date())}`,
-    `DTSTART:${fmt(start)}`,
-    `DTEND:${fmt(end)}`,
-    `SUMMARY:${safeTitle}`,
-    `DESCRIPTION:${desc}`,
-    'BEGIN:VALARM',
-    `TRIGGER:-PT${minutesBefore}M`,
-    'ACTION:DISPLAY',
-    `DESCRIPTION:${safeTitle}`,
-    'END:VALARM',
-    'END:VEVENT',
-    'END:VCALENDAR'
-  ].join('\r\n');
-
-  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `mativi-${item.id}.ics`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
-}
-
-/* ---------------- REMINDER ENGINE ---------------- */
-async function toggleReminder(scheduleId, minutesBefore) {
-  const existing = state.reminders[scheduleId];
-  if (existing && existing.minutesBefore === minutesBefore) {
-    delete state.reminders[scheduleId];
-    Storage.saveReminders(state.reminders);
-    showToast(t('toastReminderRemoved'));
-  } else {
-    if ('Notification' in window && Notification.permission === 'default') {
-      try {
-        await Notification.requestPermission();
-      } catch {
-        // Fallback to in-app banner if blocked
-      }
-    }
-    state.reminders[scheduleId] = { minutesBefore, fired: false };
-    Storage.saveReminders(state.reminders);
-    showToast(t('toastReminderSet', { mins: minutesBefore }));
-  }
-  renderSchedules();
-}
-
-function checkDueReminders() {
-  const nowMs = Date.now();
-  let changed = false;
-
-  for (const [id, rem] of Object.entries(state.reminders)) {
-    if (rem.fired) continue;
-    const item = state.data.schedules.find((s) => s.id === id);
-    if (!item) continue;
-
-    const startMs = new Date(item.startTimeIso).getTime();
-    const triggerMs = startMs - rem.minutesBefore * 60 * 1000;
-
-    // Trigger if within reminder window and not more than 15 minutes past start
-    if (nowMs >= triggerMs && nowMs <= startMs + 15 * 60 * 1000) {
-      rem.fired = true;
-      changed = true;
-      fireReminderAlert(item, rem.minutesBefore);
-    }
-  }
-
-  if (changed) Storage.saveReminders(state.reminders);
-}
-
-function fireReminderAlert(item, minutesBefore) {
-  const userTz = getEffectiveUserTimeZone();
-  const timeText = formatDateTime(item.startTimeIso, userTz);
-  const message = `${t('reminderAlertPrefix')} ${item.title} (${timeText} — ${minutesBefore}m)`;
-
-  const banner = document.getElementById('reminder-banner');
-  const textEl = document.getElementById('reminder-banner-text');
-  if (banner && textEl) {
-    textEl.textContent = message;
-    banner.classList.remove('hidden');
-  }
-
-  if ('Notification' in window && Notification.permission === 'granted') {
-    try {
-      new Notification('Ma TiVi', {
-        body: message,
-        icon: 'assets/icon-192.png'
-      });
-    } catch {
-      // Ignore on browsers requiring SW-only notifications
-    }
-  }
-}
-
 /* ---------------- US AVAILABILITY REPORTING ---------------- */
 async function reportUsStatus(scheduleId, status) {
   const item = state.data.schedules.find((s) => s.id === scheduleId);
@@ -294,26 +185,33 @@ async function reportUsStatus(scheduleId, status) {
   }
 
   const prevVote = state.userVotes[scheduleId];
-  if (prevVote === status) {
-    showToast(t('toastReportSaved'));
-    return;
-  }
+
+  // Clicking the already-active status or clicking Undo/Restore clears the vote
+  const nextStatus = status === 'clear' || prevVote === status ? 'clear' : status;
 
   if (prevVote === 'works' && item.reports.works > 0) item.reports.works -= 1;
   if (prevVote === 'blocked' && item.reports.blocked > 0) item.reports.blocked -= 1;
 
-  if (status === 'works') item.reports.works += 1;
-  if (status === 'blocked') item.reports.blocked += 1;
-  item.reports.lastReportedAt = new Date().toISOString();
+  if (nextStatus === 'works') {
+    item.reports.works += 1;
+    item.reports.lastReportedAt = new Date().toISOString();
+    state.userVotes[scheduleId] = 'works';
+    showToast(t('toastReportSaved'));
+  } else if (nextStatus === 'blocked') {
+    item.reports.blocked += 1;
+    item.reports.lastReportedAt = new Date().toISOString();
+    state.userVotes[scheduleId] = 'blocked';
+    showToast(t('toastReportSaved'));
+  } else {
+    delete state.userVotes[scheduleId];
+    showToast(t('toastReportCleared'));
+  }
 
-  state.userVotes[scheduleId] = status;
   Storage.saveLocalData(state.data);
   Storage.saveUserVotes(state.userVotes);
-
-  showToast(t('toastReportSaved'));
   renderSchedules();
 
-  const syncedReports = await Storage.pushReport(scheduleId, status, prevVote);
+  const syncedReports = await Storage.pushReport(scheduleId, nextStatus, prevVote);
   if (syncedReports) {
     item.reports = syncedReports;
     Storage.saveLocalData(state.data);
@@ -327,10 +225,6 @@ function renderScheduleCard(item) {
   const localStr = formatDateTime(item.startTimeIso, userTz);
   const vnStr = formatDateTime(item.startTimeIso, VN_TZ);
   const dayShift = getVnDayShiftBadge(item.startTimeIso, userTz);
-
-  const rem = state.reminders[item.id];
-  const isRem15 = rem?.minutesBefore === 15;
-  const isRem30 = rem?.minutesBefore === 30;
 
   const works = item.reports?.works || 0;
   const blocked = item.reports?.blocked || 0;
@@ -368,18 +262,6 @@ function renderScheduleCard(item) {
         <div class="clock-zone" style="margin-top:6px;">${escapeHtml(item.officialSourceName)}</div>
       </div>
 
-      <div class="reminder-row">
-        <button type="button" class="btn btn-outline ${isRem15 ? 'btn-reminder-active' : ''}" data-remind="${escapeHtml(item.id)}" data-mins="15">
-          ${escapeHtml(isRem15 ? t('reminded15') : t('remind15'))}
-        </button>
-        <button type="button" class="btn btn-outline ${isRem30 ? 'btn-reminder-active' : ''}" data-remind="${escapeHtml(item.id)}" data-mins="30">
-          ${escapeHtml(isRem30 ? t('reminded30') : t('remind30'))}
-        </button>
-        <button type="button" class="btn btn-outline" data-ics="${escapeHtml(item.id)}">
-          ${escapeHtml(t('addCalendar'))}
-        </button>
-      </div>
-
       <div class="status-box">
         <div class="status-summary">
           <div>
@@ -398,6 +280,13 @@ function renderScheduleCard(item) {
             ${escapeHtml(t('reportBlocked'))}
           </button>
         </div>
+        ${
+          userVote
+            ? `<button type="button" class="btn btn-outline btn-compact" data-report="${escapeHtml(item.id)}" data-status="clear">
+                 ${escapeHtml(t('clearReport'))}
+               </button>`
+            : ''
+        }
       </div>
     </article>
   `;
@@ -414,12 +303,6 @@ function renderSchedules() {
   const fbList = document.getElementById('football-list');
   if (tvList) tvList.innerHTML = tvItems.map(renderScheduleCard).join('');
   if (fbList) fbList.innerHTML = fbItems.map(renderScheduleCard).join('');
-
-  const activeCount = Object.keys(state.reminders).length;
-  const countEl = document.getElementById('tv-reminders-count');
-  if (countEl) {
-    countEl.innerHTML = `<span class="badge badge-warn">⏰ ${escapeHtml(t('activeRemindersLabel'))} ${activeCount}</span>`;
-  }
 }
 
 /* ---------------- RSS NEWS ---------------- */
@@ -765,6 +648,23 @@ function switchTab(tabName) {
 
 /* ---------------- EVENT BINDINGS ---------------- */
 function bindEvents() {
+  // Sync button in header (for users in US/VN to pull latest server data)
+  document.getElementById('btn-sync')?.addEventListener('click', async () => {
+    const res = await Storage.fetchSharedData();
+    if (res.kvEnabled) {
+      if (res.data) {
+        state.data = res.data;
+        renderSchedules();
+        renderCommunity();
+        renderAdmin();
+        loadRssNews();
+      }
+      showToast(t('toastSyncSuccess'));
+    } else {
+      showToast(t('toastSyncLocalOnly'));
+    }
+  });
+
   // Navigation tabs
   document.querySelectorAll('.nav-tab').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -820,32 +720,13 @@ function bindEvents() {
     if (e.target.id === 'modal-overlay') closeModal();
   });
 
-  // Dismiss active reminder banner
-  document.getElementById('btn-dismiss-reminder')?.addEventListener('click', () => {
-    document.getElementById('reminder-banner')?.classList.add('hidden');
-  });
-
-  // Delegated clicks inside main content (reminders, reports, sample links, news chips, admin actions)
+  // Delegated clicks inside main content (reports, sample links, news chips, admin actions)
   document.getElementById('main-content')?.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
     if (!btn) return;
 
     if (btn.classList.contains('btn-sample-official')) {
       openModal(t('sampleLinkModalTitle'), t('sampleLinkModalBody'));
-      return;
-    }
-
-    if (btn.dataset.remind) {
-      toggleReminder(btn.dataset.remind, Number(btn.dataset.mins));
-      return;
-    }
-
-    if (btn.dataset.ics) {
-      const item = state.data.schedules.find((s) => s.id === btn.dataset.ics);
-      if (item) {
-        const mins = state.reminders[item.id]?.minutesBefore || 15;
-        downloadIcsFile(item, mins);
-      }
       return;
     }
 
@@ -997,6 +878,15 @@ function bindEvents() {
     }
   });
 
+  document.getElementById('btn-admin-push-sync')?.addEventListener('click', async () => {
+    const res = await Storage.forcePushAdminData(state.data);
+    if (res.ok) {
+      showToast(t('toastAdminSyncOk'));
+    } else {
+      showToast(t('toastSyncLocalOnly'));
+    }
+  });
+
   document.getElementById('btn-admin-logout')?.addEventListener('click', () => {
     state.adminUnlocked = false;
     Storage.adminPin = '';
@@ -1126,8 +1016,6 @@ async function init() {
   loadRssNews();
 
   setInterval(updateLiveClocks, 1000);
-  setInterval(checkDueReminders, 15000);
-  checkDueReminders();
 }
 
 init();

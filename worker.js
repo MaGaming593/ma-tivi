@@ -148,7 +148,7 @@ async function handlePublicReport(request, env) {
     return jsonResponse({ error: 'Invalid JSON' }, 400);
   }
   const { scheduleId, status, prevVote } = body || {};
-  if (!scheduleId || (status !== 'works' && status !== 'blocked')) {
+  if (!scheduleId || (status !== 'works' && status !== 'blocked' && status !== 'clear')) {
     return jsonResponse({ error: 'Invalid report payload' }, 400);
   }
 
@@ -159,9 +159,13 @@ async function handlePublicReport(request, env) {
   if (!item.reports) item.reports = { works: 0, blocked: 0, lastReportedAt: null };
   if (prevVote === 'works' && item.reports.works > 0) item.reports.works -= 1;
   if (prevVote === 'blocked' && item.reports.blocked > 0) item.reports.blocked -= 1;
-  if (status === 'works') item.reports.works += 1;
-  if (status === 'blocked') item.reports.blocked += 1;
-  item.reports.lastReportedAt = new Date().toISOString();
+  if (status === 'works') {
+    item.reports.works += 1;
+    item.reports.lastReportedAt = new Date().toISOString();
+  } else if (status === 'blocked') {
+    item.reports.blocked += 1;
+    item.reports.lastReportedAt = new Date().toISOString();
+  }
 
   await env.MATIVI_KV.put(KV_KEY, JSON.stringify(data));
   return jsonResponse({ kvEnabled: true, saved: true, reports: item.reports }, 200);

@@ -134,6 +134,27 @@ export const Storage = {
     }
   },
 
+  async forcePushAdminData(data) {
+    this.saveLocalData(data);
+    if (!this.adminPin) return { ok: false, kvEnabled: this.kvEnabled };
+    try {
+      const resp = await fetch('/api/admin/data', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Admin-Pin': this.adminPin
+        },
+        body: JSON.stringify(data)
+      });
+      if (!resp.ok) return { ok: false, kvEnabled: this.kvEnabled };
+      const payload = await resp.json();
+      this.kvEnabled = Boolean(payload.kvEnabled);
+      return { ok: Boolean(payload.saved), kvEnabled: this.kvEnabled };
+    } catch {
+      return { ok: false, kvEnabled: false };
+    }
+  },
+
   async fetchSharedData() {
     try {
       const resp = await fetch('/api/data', { cache: 'no-store' });
