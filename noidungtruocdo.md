@@ -75,6 +75,7 @@
 - Gắn và kích hoạt thành công **Cloudflare KV (`MATIVI_KV`)** để quản trị viên nhập lịch/link từ Việt Nam là người dùng bên Mỹ mở web lên thấy ngay.
 - Thêm nút **`🔄 Đồng bộ`**, **`☁️ Đồng bộ lên máy chủ`**, **`↩️ Gỡ báo cáo / Phục hồi`**, xóa phần nhắc lịch cũ và hiển thị rõ múi giờ **`Mỹ — Chicago / Texas (Central - CT)`**.
 - **Giao diện thẻ kênh mới nhất:** Chỉ hiển thị **Logo kênh** (`assets/channels/*.png`) + **Tên kênh** (xóa các dòng mô tả thừa và khung thời gian trên thẻ); sửa chuẩn `VTV4`, `VTV6`, thêm `VTV10`, tách riêng nguồn phát của `VTV5`, `VTV5 Tây Nam Bộ`, `VTV5 Tây Nguyên`; tô khung nền **vàng nhạt** (`.btn-domestic-vn`) cho nút **`🇻🇳 Mở trang nội địa VN ↗`** để phân biệt rõ với nút xanh xem trực tiếp tại Mỹ.
+- **Giao diện Broadcast Dashboard (hiện đại, trực quan):** Nâng cấp header trắng kèm đồng hồ nhanh 2 múi giờ + tab dạng pill (thanh cố định dưới cùng trên điện thoại), bố cục Hero 3 cột (`ĐANG PHÁT` + `SẮP PHÁT` + Đồng hồ 2 múi giờ & bộ chọn múi giờ Mỹ), thanh `Chọn kênh yêu thích` cuộn ngang dạng thẻ logo trắng, nâng `sw.js` lên `mativi-v12`, và cấu hình `server.py` chạy dual-stack `http://localhost:8080` (tự chuyển từ `127.0.0.1` sang `localhost` để không bị YouTube chặn nhúng cục bộ).
 
 ---
 

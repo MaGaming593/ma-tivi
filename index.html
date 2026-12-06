@@ -12,40 +12,92 @@
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <title>Ma TiVi — Truyền hình, Bóng đá &amp; Tin tức Việt Nam tại Mỹ</title>
+  <script>
+    // YouTube Embedded Player blocks raw IP origins like 127.0.0.1 ("Video này không hoạt động").
+    // Redirect local IP loopback to 'localhost' before loading the app so YouTube embeds play cleanly.
+    if (location.hostname === '127.0.0.1' || location.hostname === '[::1]') {
+      location.replace(
+        location.protocol + '//localhost' + (location.port ? ':' + location.port : '') + location.pathname + location.search + location.hash
+      );
+    }
+  </script>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
   <!-- Skip to main content for accessibility -->
   <a href="#main-content" class="skip-link" data-i18n="skipToContent">Chuyển đến nội dung chính</a>
 
-  <!-- Top Header -->
+  <!-- Top Header & Navigation -->
   <header class="app-header">
-    <div class="container header-inner">
-      <div class="brand">
-        <img src="assets/icon.svg" alt="Biểu tượng Ma TiVi" class="brand-logo" width="48" height="48">
-        <div>
-          <h1 class="brand-title">Ma TiVi</h1>
-          <p class="brand-subtitle" data-i18n="brandSubtitle">Lịch TV, Bóng đá &amp; Tin Việt tại Mỹ</p>
+    <div class="container">
+      <div class="header-inner">
+        <div class="brand">
+          <img src="assets/icon.svg" alt="Biểu tượng Ma TiVi" class="brand-logo" width="44" height="44">
+          <div>
+            <h1 class="brand-title">Ma TiVi</h1>
+            <p class="brand-subtitle" data-i18n="brandSubtitle">Lịch TV, Bóng đá &amp; Tin tức Việt Nam tại Mỹ</p>
+          </div>
+        </div>
+
+        <!-- Header Compact Live Clocks -->
+        <div class="header-clocks" aria-label="Đồng hồ nhanh">
+          <span class="hdr-clock-item">
+            <span class="hdr-clock-dot" aria-hidden="true">🕒</span>
+            <strong id="hdr-local-time">--:--:--</strong>
+            <span class="hdr-clock-tag" data-i18n="hdrUsTag">(Mỹ)</span>
+          </span>
+          <span class="hdr-clock-sep" aria-hidden="true">|</span>
+          <span class="hdr-clock-item">
+            <span class="hdr-clock-vn-dot" aria-hidden="true">🇻🇳</span>
+            <strong id="hdr-vn-time">--:--:--</strong>
+            <span class="hdr-clock-tag">(VN)</span>
+          </span>
+        </div>
+
+        <div class="header-controls">
+          <button id="btn-sync" type="button" class="btn btn-pill btn-compact" aria-label="Đồng bộ dữ liệu" title="Đồng bộ dữ liệu">
+            <span aria-hidden="true">🔄</span>
+            <span class="hide-sm" data-i18n="syncBtn">Đồng bộ</span>
+          </button>
+          <button id="btn-font-size" type="button" class="btn btn-pill btn-compact" aria-label="Đổi cỡ chữ">
+            <span aria-hidden="true">A+</span>
+            <span id="font-size-label" class="hide-sm" data-i18n="fontSizeNormal">Vừa</span>
+          </button>
+          <button id="btn-lang" type="button" class="btn btn-pill btn-compact" aria-label="Đổi ngôn ngữ">
+            <span id="lang-label">EN</span>
+          </button>
+          <button id="btn-install" type="button" class="btn btn-gold btn-compact">
+            <span aria-hidden="true">📲</span>
+            <span class="hide-sm" data-i18n="installApp">Cài lên máy</span>
+          </button>
         </div>
       </div>
 
-      <div class="header-controls">
-        <button id="btn-sync" type="button" class="btn btn-outline btn-compact" aria-label="Đồng bộ dữ liệu">
-          <span aria-hidden="true">🔄</span>
-          <span data-i18n="syncBtn">Đồng bộ</span>
-        </button>
-        <button id="btn-font-size" type="button" class="btn btn-outline btn-compact" aria-label="Đổi cỡ chữ">
-          <span aria-hidden="true">A+</span>
-          <span id="font-size-label" data-i18n="fontSizeNormal">Chữ: Vừa</span>
-        </button>
-        <button id="btn-lang" type="button" class="btn btn-outline btn-compact" aria-label="Đổi ngôn ngữ">
-          <span id="lang-label">EN</span>
-        </button>
-        <button id="btn-install" type="button" class="btn btn-gold btn-compact">
-          <span aria-hidden="true">📲</span>
-          <span data-i18n="installApp">Cài lên máy</span>
-        </button>
-      </div>
+      <!-- Main Navigation (Pill Tabs on Desktop, Bottom Bar on Mobile) -->
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <div class="nav-list" role="tablist">
+          <button class="nav-tab active" role="tab" aria-selected="true" data-tab="tv">
+            <span class="nav-icon" aria-hidden="true">🏠</span>
+            <span class="nav-text" data-i18n="navTv">Lịch TV</span>
+          </button>
+          <button class="nav-tab" role="tab" aria-selected="false" data-tab="football">
+            <span class="nav-icon" aria-hidden="true">⚽</span>
+            <span class="nav-text" data-i18n="navFootball">Bóng đá</span>
+          </button>
+          <button class="nav-tab" role="tab" aria-selected="false" data-tab="news">
+            <span class="nav-icon" aria-hidden="true">📰</span>
+            <span class="nav-text" data-i18n="navNews">Tin tức</span>
+          </button>
+          <button class="nav-tab" role="tab" aria-selected="false" data-tab="community">
+            <span class="nav-icon" aria-hidden="true">👥</span>
+            <span class="nav-text" data-i18n="navCommunity">Cộng đồng</span>
+          </button>
+          <button class="nav-tab" role="tab" aria-selected="false" data-tab="admin">
+            <span class="nav-icon" aria-hidden="true">⚙️</span>
+            <span class="nav-text" data-i18n="navAdmin">Quản trị</span>
+          </button>
+        </div>
+      </nav>
     </div>
   </header>
 
@@ -57,63 +109,6 @@
       </p>
     </div>
   </div>
-
-  <!-- Live Dual Clock & Timezone Bar -->
-  <section class="clock-bar" aria-label="Đồng hồ hai múi giờ">
-    <div class="container clock-inner">
-      <div class="clock-item clock-local">
-        <span class="clock-label" data-i18n="yourDeviceTime">Giờ trên máy bạn</span>
-        <strong id="clock-local-time" class="clock-value">--:--</strong>
-        <span id="clock-local-zone" class="clock-zone">Đang nhận múi giờ...</span>
-      </div>
-
-      <div class="clock-divider" aria-hidden="true">⇄</div>
-
-      <div class="clock-item clock-vn">
-        <span class="clock-label" data-i18n="vietnamTime">Giờ Việt Nam (GMT+7)</span>
-        <strong id="clock-vn-time" class="clock-value">--:--</strong>
-        <span id="clock-vn-date" class="clock-zone">--/--/----</span>
-      </div>
-
-      <div class="tz-switcher">
-        <label for="tz-select" class="tz-label" data-i18n="tzDisplayLabel">Xem theo múi giờ:</label>
-        <select id="tz-select" class="select-input">
-          <option value="local" data-i18n="tzOptionLocal">Múi giờ trên máy (Mặc định)</option>
-          <option value="America/Chicago">Mỹ — Chicago / Texas (Central - CT)</option>
-          <option value="America/Los_Angeles">Mỹ — Cali / Pacific (PT)</option>
-          <option value="America/New_York">Mỹ — New York / Eastern (ET)</option>
-          <option value="America/Denver">Mỹ — Denver / Mountain (MT)</option>
-          <option value="Asia/Ho_Chi_Minh">Việt Nam (ICT / GMT+7)</option>
-        </select>
-      </div>
-    </div>
-  </section>
-
-  <!-- Main Navigation -->
-  <nav class="main-nav" aria-label="Điều hướng chính">
-    <div class="container nav-list" role="tablist">
-      <button class="nav-tab active" role="tab" aria-selected="true" data-tab="tv">
-        <span class="nav-icon" aria-hidden="true">📺</span>
-        <span class="nav-text" data-i18n="navTv">Lịch TV</span>
-      </button>
-      <button class="nav-tab" role="tab" aria-selected="false" data-tab="football">
-        <span class="nav-icon" aria-hidden="true">⚽</span>
-        <span class="nav-text" data-i18n="navFootball">Bóng đá</span>
-      </button>
-      <button class="nav-tab" role="tab" aria-selected="false" data-tab="news">
-        <span class="nav-icon" aria-hidden="true">📰</span>
-        <span class="nav-text" data-i18n="navNews">Tin tức</span>
-      </button>
-      <button class="nav-tab" role="tab" aria-selected="false" data-tab="community">
-        <span class="nav-icon" aria-hidden="true">🤝</span>
-        <span class="nav-text" data-i18n="navCommunity">Cộng đồng</span>
-      </button>
-      <button class="nav-tab" role="tab" aria-selected="false" data-tab="admin">
-        <span class="nav-icon" aria-hidden="true">⚙️</span>
-        <span class="nav-text" data-i18n="navAdmin">Quản trị</span>
-      </button>
-    </div>
-  </nav>
 
   <!-- Main Content -->
   <main id="main-content" class="container main-content">
@@ -145,19 +140,99 @@
       </div>
     </section>
 
-    <!-- TAB 1: TV SCHEDULE -->
+    <!-- TAB 1: TV SCHEDULE (Broadcast Dashboard) -->
     <section id="panel-tv" class="tab-panel active" role="tabpanel">
-      <div class="section-header">
-        <div>
-          <h2 data-i18n="tvHeading">Lịch Truyền Hình Việt Nam</h2>
-          <p class="section-desc" data-i18n="tvDesc">Bấm nhanh tên kênh trên thanh chọn kênh hoặc bấm "▶ Xem ngay trên Ma TiVi" để xem trực tiếp các chương trình mới nhất (tự động cập nhật mỗi ngày).</p>
-        </div>
+      <!-- Broadcast Dashboard Hero Bento Grid -->
+      <div class="dashboard-hero">
+        <!-- Left: Featured NOW PLAYING Card -->
+        <article id="hero-now-card" class="hero-card hero-now-card" role="button" tabindex="0" aria-label="Xem kênh đang phát">
+          <div class="hero-skyline" aria-hidden="true"></div>
+          <div class="hero-now-overlay">
+            <div class="hero-top-row">
+              <span class="live-pill">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span data-i18n="liveNowBadge">ĐANG PHÁT</span>
+              </span>
+              <span class="hero-play-hint" data-i18n="clickToWatch">▶ Xem ngay</span>
+            </div>
+
+            <div class="hero-now-body">
+              <div class="hero-channel-badge">
+                <img id="hero-now-logo" src="assets/channels/vtv1.png" alt="VTV1" class="hero-now-logo">
+                <span id="hero-now-channel" class="hero-now-channel-name">VTV1</span>
+              </div>
+              <h2 id="hero-now-program" class="hero-program-title" data-i18n="heroDefaultProgram">Thời sự &amp; Tin tức 24h</h2>
+              <p id="hero-now-time" class="hero-program-time">20:00 – 20:45 • <span class="badge-sample-inline" data-i18n="sampleProgramNote">Khung giờ tham khảo</span></p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Middle: UP NEXT Card -->
+        <article id="hero-next-card" class="hero-card hero-next-card" role="button" tabindex="0" aria-label="Xem kênh sắp phát">
+          <div class="hero-next-label" data-i18n="upNextBadge">SẮP PHÁT</div>
+          <div class="hero-next-center">
+            <div class="hero-next-logo-wrap">
+              <img id="hero-next-logo" src="assets/channels/vtv2.png" alt="VTV2" class="hero-next-logo">
+            </div>
+            <div id="hero-next-channel" class="hero-next-channel-name">VTV2</div>
+            <div id="hero-next-program" class="hero-next-program" data-i18n="heroNextProgram">Khám phá Việt Nam</div>
+            <div id="hero-next-time" class="hero-next-time">20:45 – 21:15</div>
+          </div>
+          <div class="hero-next-footer">
+            <span class="hero-next-chevron" aria-hidden="true">›</span>
+          </div>
+        </article>
+
+        <!-- Right: Dual Timezone Clock Card -->
+        <aside class="hero-card hero-clock-card" aria-label="Đồng hồ hai múi giờ">
+          <div class="clock-block">
+            <span class="clock-block-label" data-i18n="yourDeviceTime">Giờ trên máy bạn</span>
+            <strong id="clock-local-time" class="clock-block-time">--:--:--</strong>
+            <span id="clock-local-zone" class="clock-block-date">Đang nhận múi giờ...</span>
+          </div>
+
+          <div class="clock-block-divider" aria-hidden="true"></div>
+
+          <div class="clock-block">
+            <span class="clock-block-label" data-i18n="vietnamTime">Giờ Việt Nam (GMT+7)</span>
+            <strong id="clock-vn-time" class="clock-block-time">--:--:--</strong>
+            <span id="clock-vn-date" class="clock-block-date">--/--</span>
+          </div>
+
+          <div class="clock-tz-wrap">
+            <label for="tz-select" class="sr-only" data-i18n="tzDisplayLabel">Xem theo múi giờ:</label>
+            <select id="tz-select" class="select-input select-compact" aria-label="Chọn múi giờ">
+              <option value="local" data-i18n="tzOptionLocal">Múi giờ trên máy (Mặc định)</option>
+              <option value="America/Chicago">Mỹ — Chicago / Texas (Central - CT)</option>
+              <option value="America/Los_Angeles">Mỹ — Cali / Pacific (PT)</option>
+              <option value="America/New_York">Mỹ — New York / Eastern (ET)</option>
+              <option value="America/Denver">Mỹ — Denver / Mountain (MT)</option>
+              <option value="Asia/Ho_Chi_Minh">Việt Nam (ICT / GMT+7)</option>
+            </select>
+          </div>
+        </aside>
       </div>
 
-      <!-- Quick Channel Strip -->
-      <div class="channel-strip-box" aria-label="Chọn nhanh kênh truyền hình">
-        <div class="channel-strip-label" data-i18n="quickChannelLabel">📺 Bấm chọn nhanh kênh để xem ngay tại Mỹ:</div>
+      <!-- Favorite Channels Strip ("Chọn kênh yêu thích") -->
+      <div class="channel-strip-box" aria-label="Chọn kênh yêu thích">
+        <div class="channel-strip-header">
+          <div class="channel-strip-title">
+            <span class="strip-icon" aria-hidden="true">📺</span>
+            <span data-i18n="favoriteChannelsTitle">Chọn kênh yêu thích</span>
+          </div>
+          <a href="#tv-list" id="btn-see-all-channels" class="strip-see-all">
+            <span data-i18n="seeAllChannels">Xem tất cả</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
         <div id="tv-channel-strip" class="channel-strip"></div>
+      </div>
+
+      <div class="section-header section-header-compact">
+        <div>
+          <h2 data-i18n="tvHeading">Lịch Truyền Hình Việt Nam</h2>
+          <p class="section-desc" data-i18n="tvDesc">Bấm nhanh logo kênh ở trên hoặc bấm "▶ Xem ngay trên Ma TiVi" để xem trực tiếp các chương trình mới nhất (tự động cập nhật mỗi ngày).</p>
+        </div>
       </div>
 
       <div id="tv-list" class="card-grid"></div>

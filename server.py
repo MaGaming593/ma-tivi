@@ -82,6 +82,9 @@ class MaTiViHandler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
+        if parsed.path == "/api/data":
+            self.send_json({"kvEnabled": False, "data": None}, status=200)
+            return
         if parsed.path == "/api/rss":
             self.handle_rss(parsed.query)
             return
@@ -89,6 +92,26 @@ class MaTiViHandler(http.server.SimpleHTTPRequestHandler):
             self.handle_youtube(parsed.query)
             return
         super().do_GET()
+
+    def do_POST(self):
+        parsed = urllib.parse.urlparse(self.path)
+        length = int(self.headers.get("Content-Length", "0") or "0")
+        raw_body = self.rfile.read(min(length, 1024 * 1024)) if length > 0 else b"{}"
+        if parsed.path == "/api/admin/verify":
+            try:
+                body = json.loads(raw_body.decode("utf-8", "ignore"))
+            except Exception:
+                body = {}
+            pin = str(body.get("pin", "")).strip()
+            if pin == "1234":
+                self.send_json({"ok": True, "kvEnabled": False}, status=200)
+            else:
+                self.send_json({"ok": False, "error": "Invalid PIN"}, status=401)
+            return
+        if parsed.path in ("/api/report", "/api/community/submit"):
+            self.send_json({"ok": True, "kvEnabled": False}, status=200)
+            return
+        self.send_json({"error": "Not found"}, status=404)
 
     def handle_youtube(self, query_string: str):
         params = urllib.parse.parse_qs(query_string)
@@ -161,9 +184,22 @@ class MaTiViHandler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
 
+class DualStackHTTPServer(http.server.ThreadingHTTPServer):
+    address_family = socket.AF_INET6
+
+    def server_bind(self):
+        self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+        return super().server_bind()
+
+
 if __name__ == "__main__":
-    with http.server.ThreadingHTTPServer(("127.0.0.1", PORT), MaTiViHandler) as httpd:
-        print(f"Ma TiVi đang chạy tại: http://127.0.0.1:{PORT}")
+    try:
+        httpd = DualStackHTTPServer(("::", PORT), MaTiViHandler)
+    except Exception:
+        httpd = http.server.ThreadingHTTPServer(("0.0.0.0", PORT), MaTiViHandler)
+    with httpd:
+        print(f"Ma TiVi đang chạy tại: http://localhost:{PORT}")
+        print("(Lưu ý: Hãy mở bằng 'localhost', không dùng '127.0.0.1' để trình phát YouTube không bị chặn nhúng)")
         print("Nhấn Ctrl+C để dừng máy chủ.")
         httpd.serve_forever()
 

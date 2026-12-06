@@ -24,6 +24,15 @@ export const TRANSLATIONS = {
     tvDesc:
       'Bấm nhanh tên kênh trên thanh chọn kênh hoặc bấm "▶ Xem ngay trên Ma TiVi" để xem trực tiếp các chương trình mới nhất (tự động cập nhật mỗi ngày).',
     quickChannelLabel: '📺 Bấm chọn nhanh kênh để xem ngay tại Mỹ:',
+    hdrUsTag: '(Mỹ)',
+    liveNowBadge: 'ĐANG PHÁT',
+    clickToWatch: '▶ Xem ngay',
+    heroDefaultProgram: 'Thời sự & Tin tức 24h',
+    sampleProgramNote: 'Khung giờ tham khảo',
+    upNextBadge: 'SẮP PHÁT',
+    heroNextProgram: 'Khám phá Việt Nam',
+    favoriteChannelsTitle: 'Chọn kênh yêu thích',
+    seeAllChannels: 'Xem tất cả',
     footballHeading: 'Lịch Bóng Đá Việt Nam',
     footballDesc:
       'Theo dõi giờ thi đấu bóng đá theo giờ tại Mỹ kèm giờ Việt Nam. Bấm "Mở nguồn chính thức" để xem trực tiếp.',
@@ -191,6 +200,15 @@ export const TRANSLATIONS = {
     tvDesc:
       'Tap any channel on the quick bar or tap "▶ Watch Right Inside Ma TiVi" for the latest official broadcasts (auto-updated daily).',
     quickChannelLabel: '📺 Quick-select a channel to watch in the US:',
+    hdrUsTag: '(US)',
+    liveNowBadge: 'LIVE NOW',
+    clickToWatch: '▶ Watch Now',
+    heroDefaultProgram: 'News & Current Affairs',
+    sampleProgramNote: 'Sample Schedule',
+    upNextBadge: 'UP NEXT',
+    heroNextProgram: 'Discover Vietnam',
+    favoriteChannelsTitle: 'Favorite Channels',
+    seeAllChannels: 'See All',
     footballHeading: 'Vietnamese Soccer Schedule',
     footballDesc:
       'Follow soccer match kickoffs in your US local time plus Vietnam time. Tap "Open Official Source" to watch.',
