@@ -683,248 +683,19 @@ textarea {
 }
 
 /* =========================================================
-   BROADCAST DASHBOARD HERO BENTO GRID
+   CLEAN DUAL TIMEZONE CLOCK CARD
    ========================================================= */
-.dashboard-hero {
-  display: grid;
-  grid-template-columns: 1.9fr 0.95fr 1fr;
-  gap: 16px;
-  margin-bottom: 18px;
-  align-items: stretch;
-}
-
-.hero-card {
-  border-radius: var(--radius);
-  overflow: hidden;
-  position: relative;
-  box-shadow: var(--shadow);
-}
-
-/* Left: NOW PLAYING Hero Card */
-.hero-now-card {
-  min-height: 270px;
-  background: linear-gradient(135deg, #071938 0%, #0D326B 48%, #154B8F 100%);
-  color: #FFFFFF;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
-}
-
-.hero-now-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 28px rgba(15, 36, 71, 0.25);
-}
-
-/* Subtle night cityscape silhouette SVG overlay */
-.hero-skyline {
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 320' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%230b2550' stop-opacity='0'/%3E%3Cstop offset='100%25' stop-color='%23040d1e' stop-opacity='0.88'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 320V240h28v-40h22v40h18v-75h30v75h14v-52h26v52h20v-96h22v-22h10v22h18v96h22v-65h32v65h16v-125h18v-28h8v-24h4v24h8v28h18v125h24v-58h28v58h18v-88h26v88h22v-48h30v48h20v-105h24v105h18v-68h28v68h24v-85h28v85h22v-42h32v42h24v-60h30v60h38v80H0z' fill='%2307152e' fill-opacity='0.65'/%3E%3Crect width='800' height='320' fill='url(%23g)'/%3E%3C/svg%3E");
-  background-size: cover;
-  background-position: bottom center;
-  pointer-events: none;
-}
-
-.hero-now-overlay {
-  position: relative;
-  z-index: 2;
-  padding: 20px 24px;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 18px;
-}
-
-.hero-top-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.live-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: #E11D48;
-  color: #FFFFFF;
-  padding: 5px 14px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  box-shadow: 0 3px 10px rgba(225, 29, 72, 0.45);
-}
-
-.live-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #FFFFFF;
-  animation: pulse-live 1.6s infinite;
-}
-
-@keyframes pulse-live {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.8); }
-}
-
-.hero-play-hint {
-  background: rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(6px);
-  color: #FFFFFF;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-}
-
-.hero-now-body {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.hero-channel-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 4px;
-}
-
-.hero-now-logo {
-  height: 46px;
-  width: auto;
-  max-width: 130px;
-  background: rgba(255, 255, 255, 0.94);
-  padding: 5px 10px;
-  border-radius: 10px;
-  object-fit: contain;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-}
-
-.hero-now-channel-name {
-  font-size: 1.45rem;
-  font-weight: 900;
-  letter-spacing: -0.01em;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
-}
-
-.hero-program-title {
-  margin: 0;
-  font-size: 1.55rem;
-  font-weight: 800;
-  line-height: 1.2;
-  color: #FFFFFF;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
-}
-
-.hero-program-time {
-  margin: 0;
-  font-size: 0.92rem;
-  color: #E2E8F0;
-  font-weight: 600;
-}
-
-.badge-sample-inline {
-  background: rgba(254, 243, 199, 0.2);
-  color: #FDE68A;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-/* Middle: UP NEXT Card */
-.hero-next-card {
-  background: linear-gradient(165deg, var(--navy) 0%, var(--navy-light) 100%);
-  color: #FFFFFF;
-  padding: 18px 18px 14px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  cursor: pointer;
-  transition: transform 0.16s ease;
-}
-
-.hero-next-card:hover {
-  transform: translateY(-2px);
-}
-
-.hero-next-label {
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  color: #93C5FD;
-  text-transform: uppercase;
-}
-
-.hero-next-center {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 12px 0;
-}
-
-.hero-next-logo-wrap {
-  display: inline-flex;
-  align-items: center;
-}
-
-.hero-next-logo {
-  height: 38px;
-  width: auto;
-  max-width: 110px;
-  background: rgba(255, 255, 255, 0.95);
-  padding: 4px 8px;
-  border-radius: 8px;
-  object-fit: contain;
-}
-
-.hero-next-channel-name {
-  font-size: 0.92rem;
-  font-weight: 800;
-  color: #BFDBFE;
-}
-
-.hero-next-program {
-  font-size: 1.05rem;
-  font-weight: 700;
-  line-height: 1.3;
-  color: #FFFFFF;
-}
-
-.hero-next-time {
-  font-size: 0.88rem;
-  color: #CBD5E1;
-  font-variant-numeric: tabular-nums;
-}
-
-.hero-next-footer {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.hero-next-chevron {
-  font-size: 1.5rem;
-  line-height: 1;
-  color: #93C5FD;
-  font-weight: 700;
-}
-
-/* Right: Dual Timezone Clock Card */
-.hero-clock-card {
+.clock-summary-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  padding: 18px 20px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px 22px;
+  margin-bottom: 18px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr minmax(220px, 1.1fr);
+  align-items: center;
+  gap: 18px;
 }
 
 .clock-block {
@@ -954,20 +725,22 @@ textarea {
   font-weight: 500;
 }
 
-.clock-block-divider {
-  height: 1px;
+.clock-block-vdivider {
+  width: 1px;
+  height: 52px;
   background: var(--border);
-  margin: 2px 0;
 }
 
 .clock-tz-wrap {
-  margin-top: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .select-compact {
-  min-height: 38px !important;
+  min-height: 40px !important;
   padding: 6px 10px !important;
-  font-size: 0.78rem !important;
+  font-size: 0.82rem !important;
   border-width: 1px !important;
   background: var(--surface-alt) !important;
 }
@@ -1495,14 +1268,13 @@ textarea {
   text-align: center;
 }
 
-/* Tablet & Mobile Responsive — Matches Broadcast Dashboard Mobile View */
+/* Tablet & Mobile Responsive — Clean Clock Card & Bottom Nav */
 @media (max-width: 960px) {
-  .dashboard-hero {
-    grid-template-columns: 1fr 1fr;
+  .clock-summary-card {
+    grid-template-columns: 1fr auto 1fr;
   }
-  .hero-now-card {
+  .clock-tz-wrap {
     grid-column: 1 / -1;
-    min-height: 230px;
   }
 }
 
@@ -1574,29 +1346,15 @@ textarea {
     box-shadow: none;
   }
 
-  .dashboard-hero {
+  .clock-summary-card {
     grid-template-columns: 1fr;
     gap: 12px;
-  }
-
-  .hero-now-card {
-    min-height: 205px;
-  }
-
-  .hero-now-overlay {
     padding: 16px;
   }
 
-  .hero-program-title {
-    font-size: 1.25rem;
-  }
-
-  .hero-next-card {
-    padding: 16px;
-  }
-
-  .hero-clock-card {
-    padding: 16px;
+  .clock-block-vdivider {
+    width: 100%;
+    height: 1px;
   }
 
   .clock-block-time {

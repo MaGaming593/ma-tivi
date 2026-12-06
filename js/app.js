@@ -231,10 +231,6 @@ async function openInAppPlayer(scheduleId) {
   document.querySelectorAll('.channel-pill').forEach((pill) => {
     pill.classList.toggle('active', pill.dataset.watchInapp === scheduleId);
   });
-  const tvItems = [...state.data.schedules]
-    .sort((a, b) => (a.order ?? 999) - (b.order ?? 999))
-    .filter((s) => s.type === 'tv');
-  updateHeroDashboard(tvItems);
 
   stopSpeaking();
   const drawer = document.getElementById('player-drawer');
@@ -517,55 +513,12 @@ function renderScheduleCard(item) {
   `;
 }
 
-function updateHeroDashboard(tvItems) {
-  if (!Array.isArray(tvItems) || tvItems.length === 0) return;
-
-  const activeIdx = Math.max(
-    0,
-    tvItems.findIndex((item) => item.id === state.activeChannelId)
-  );
-  const nowItem = tvItems[activeIdx] || tvItems[0];
-  const nextItem = tvItems[(activeIdx + 1) % tvItems.length] || tvItems[0];
-
-  const heroNowCard = document.getElementById('hero-now-card');
-  const heroNowLogo = document.getElementById('hero-now-logo');
-  const heroNowChannel = document.getElementById('hero-now-channel');
-  if (heroNowCard && nowItem) {
-    heroNowCard.dataset.channelId = nowItem.id;
-    if (heroNowChannel) heroNowChannel.textContent = nowItem.channel;
-    if (heroNowLogo && isSafeImageSrc(nowItem.logoUrl)) {
-      heroNowLogo.src = nowItem.logoUrl;
-      heroNowLogo.alt = nowItem.channel;
-      heroNowLogo.classList.remove('hidden');
-    } else if (heroNowLogo) {
-      heroNowLogo.classList.add('hidden');
-    }
-  }
-
-  const heroNextCard = document.getElementById('hero-next-card');
-  const heroNextLogo = document.getElementById('hero-next-logo');
-  const heroNextChannel = document.getElementById('hero-next-channel');
-  if (heroNextCard && nextItem) {
-    heroNextCard.dataset.channelId = nextItem.id;
-    if (heroNextChannel) heroNextChannel.textContent = nextItem.channel;
-    if (heroNextLogo && isSafeImageSrc(nextItem.logoUrl)) {
-      heroNextLogo.src = nextItem.logoUrl;
-      heroNextLogo.alt = nextItem.channel;
-      heroNextLogo.classList.remove('hidden');
-    } else if (heroNextLogo) {
-      heroNextLogo.classList.add('hidden');
-    }
-  }
-}
-
 function renderSchedules() {
   const sorted = [...state.data.schedules].sort(
     (a, b) => (a.order ?? 999) - (b.order ?? 999)
   );
   const tvItems = sorted.filter((s) => s.type === 'tv');
   const fbItems = sorted.filter((s) => s.type === 'football');
-
-  updateHeroDashboard(tvItems);
 
   const stripEl = document.getElementById('tv-channel-strip');
   if (stripEl) {
@@ -1009,30 +962,6 @@ function bindEvents() {
   document.getElementById('modal-close')?.addEventListener('click', closeModal);
   document.getElementById('modal-overlay')?.addEventListener('click', (e) => {
     if (e.target.id === 'modal-overlay') closeModal();
-  });
-
-  // Hero Dashboard Now / Next cards
-  ['hero-now-card', 'hero-next-card'].forEach((cardId) => {
-    const cardEl = document.getElementById(cardId);
-    if (!cardEl) return;
-    const activateHero = () => {
-      const chId = cardEl.dataset.channelId;
-      if (!chId) return;
-      const item = state.data.schedules.find((s) => s.id === chId);
-      if (!item) return;
-      if (canWatchInApp(item)) {
-        openInAppPlayer(chId);
-      } else if (isSafeHttpUrl(item.officialUrl)) {
-        window.open(item.officialUrl, '_blank', 'noopener,noreferrer');
-      }
-    };
-    cardEl.addEventListener('click', activateHero);
-    cardEl.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        activateHero();
-      }
-    });
   });
 
   // Delegated clicks inside main content (reports, sample links, news chips, admin actions)

@@ -140,78 +140,36 @@
       </div>
     </section>
 
-    <!-- TAB 1: TV SCHEDULE (Broadcast Dashboard) -->
+    <!-- TAB 1: TV SCHEDULE -->
     <section id="panel-tv" class="tab-panel active" role="tabpanel">
-      <!-- Broadcast Dashboard Hero Bento Grid -->
-      <div class="dashboard-hero">
-        <!-- Left: Featured NOW PLAYING Card -->
-        <article id="hero-now-card" class="hero-card hero-now-card" role="button" tabindex="0" aria-label="Xem kênh đang phát">
-          <div class="hero-skyline" aria-hidden="true"></div>
-          <div class="hero-now-overlay">
-            <div class="hero-top-row">
-              <span class="live-pill">
-                <span class="live-dot" aria-hidden="true"></span>
-                <span data-i18n="liveNowBadge">ĐANG PHÁT</span>
-              </span>
-              <span class="hero-play-hint" data-i18n="clickToWatch">▶ Xem ngay</span>
-            </div>
+      <!-- Clean Horizontal Dual Timezone Clock Bar -->
+      <aside class="clock-summary-card" aria-label="Đồng hồ hai múi giờ">
+        <div class="clock-block">
+          <span class="clock-block-label" data-i18n="yourDeviceTime">Giờ trên máy bạn</span>
+          <strong id="clock-local-time" class="clock-block-time">--:--:--</strong>
+          <span id="clock-local-zone" class="clock-block-date">Đang nhận múi giờ...</span>
+        </div>
 
-            <div class="hero-now-body">
-              <div class="hero-channel-badge">
-                <img id="hero-now-logo" src="assets/channels/vtv1.png" alt="VTV1" class="hero-now-logo">
-                <span id="hero-now-channel" class="hero-now-channel-name">VTV1</span>
-              </div>
-              <h2 id="hero-now-program" class="hero-program-title" data-i18n="heroDefaultProgram">Thời sự &amp; Tin tức 24h</h2>
-              <p id="hero-now-time" class="hero-program-time">20:00 – 20:45 • <span class="badge-sample-inline" data-i18n="sampleProgramNote">Khung giờ tham khảo</span></p>
-            </div>
-          </div>
-        </article>
+        <div class="clock-block-vdivider" aria-hidden="true"></div>
 
-        <!-- Middle: UP NEXT Card -->
-        <article id="hero-next-card" class="hero-card hero-next-card" role="button" tabindex="0" aria-label="Xem kênh sắp phát">
-          <div class="hero-next-label" data-i18n="upNextBadge">SẮP PHÁT</div>
-          <div class="hero-next-center">
-            <div class="hero-next-logo-wrap">
-              <img id="hero-next-logo" src="assets/channels/vtv2.png" alt="VTV2" class="hero-next-logo">
-            </div>
-            <div id="hero-next-channel" class="hero-next-channel-name">VTV2</div>
-            <div id="hero-next-program" class="hero-next-program" data-i18n="heroNextProgram">Khám phá Việt Nam</div>
-            <div id="hero-next-time" class="hero-next-time">20:45 – 21:15</div>
-          </div>
-          <div class="hero-next-footer">
-            <span class="hero-next-chevron" aria-hidden="true">›</span>
-          </div>
-        </article>
+        <div class="clock-block">
+          <span class="clock-block-label" data-i18n="vietnamTime">Giờ Việt Nam (GMT+7)</span>
+          <strong id="clock-vn-time" class="clock-block-time">--:--:--</strong>
+          <span id="clock-vn-date" class="clock-block-date">--/--</span>
+        </div>
 
-        <!-- Right: Dual Timezone Clock Card -->
-        <aside class="hero-card hero-clock-card" aria-label="Đồng hồ hai múi giờ">
-          <div class="clock-block">
-            <span class="clock-block-label" data-i18n="yourDeviceTime">Giờ trên máy bạn</span>
-            <strong id="clock-local-time" class="clock-block-time">--:--:--</strong>
-            <span id="clock-local-zone" class="clock-block-date">Đang nhận múi giờ...</span>
-          </div>
-
-          <div class="clock-block-divider" aria-hidden="true"></div>
-
-          <div class="clock-block">
-            <span class="clock-block-label" data-i18n="vietnamTime">Giờ Việt Nam (GMT+7)</span>
-            <strong id="clock-vn-time" class="clock-block-time">--:--:--</strong>
-            <span id="clock-vn-date" class="clock-block-date">--/--</span>
-          </div>
-
-          <div class="clock-tz-wrap">
-            <label for="tz-select" class="sr-only" data-i18n="tzDisplayLabel">Xem theo múi giờ:</label>
-            <select id="tz-select" class="select-input select-compact" aria-label="Chọn múi giờ">
-              <option value="local" data-i18n="tzOptionLocal">Múi giờ trên máy (Mặc định)</option>
-              <option value="America/Chicago">Mỹ — Chicago / Texas (Central - CT)</option>
-              <option value="America/Los_Angeles">Mỹ — Cali / Pacific (PT)</option>
-              <option value="America/New_York">Mỹ — New York / Eastern (ET)</option>
-              <option value="America/Denver">Mỹ — Denver / Mountain (MT)</option>
-              <option value="Asia/Ho_Chi_Minh">Việt Nam (ICT / GMT+7)</option>
-            </select>
-          </div>
-        </aside>
-      </div>
+        <div class="clock-tz-wrap">
+          <label for="tz-select" class="tz-label" data-i18n="tzDisplayLabel">Xem theo múi giờ:</label>
+          <select id="tz-select" class="select-input select-compact" aria-label="Chọn múi giờ">
+            <option value="local" data-i18n="tzOptionLocal">Múi giờ trên máy (Mặc định)</option>
+            <option value="America/Chicago">Mỹ — Chicago / Texas (Central - CT)</option>
+            <option value="America/Los_Angeles">Mỹ — Cali / Pacific (PT)</option>
+            <option value="America/New_York">Mỹ — New York / Eastern (ET)</option>
+            <option value="America/Denver">Mỹ — Denver / Mountain (MT)</option>
+            <option value="Asia/Ho_Chi_Minh">Việt Nam (ICT / GMT+7)</option>
+          </select>
+        </div>
+      </aside>
 
       <!-- Favorite Channels Strip ("Chọn kênh yêu thích") -->
       <div class="channel-strip-box" aria-label="Chọn kênh yêu thích">
